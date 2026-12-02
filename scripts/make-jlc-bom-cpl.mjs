@@ -33,6 +33,9 @@ const ROTATION_OFFSET = {}
 // The footprint origin is the one to use; if the JLC PCBA preview shows J1 shifted by ~0.4 mm in Y, correct it there.
 
 const src = Object.fromEntries(j.filter((e) => e.type === "source_component").map((e) => [e.source_component_id, e]))
+// Footprint of the passives comes from the source footprint prop (kept by tscircuit in cad_component.footprinter_string,
+// e.g. "cap0805"), NOT from the pad size/rotation. Identical LCSC parts end up in one BOM line.
+const fpString = Object.fromEntries(j.filter((e) => e.type === "cad_component" && e.footprinter_string).map((e) => [e.pcb_component_id, e.footprinter_string]))
 const rows = []
 for (const pc of j.filter((e) => e.type === "pcb_component")) {
   const s = src[pc.source_component_id]
@@ -43,9 +46,12 @@ for (const pc of j.filter((e) => e.type === "pcb_component")) {
     continue
   }
   const val = COMMENTS[lcsc] ?? s.display_resistance ?? s.display_capacitance ?? s.manufacturer_part_number ?? ""
-  const fp = s.ftype === "simple_resistor" || s.ftype === "simple_capacitor"
-    ? (pc.width > 2.6 && pc.height > 1.2 ? "0805" : "0603")
-    : FOOTPRINT_NAMES[lcsc] ?? ""
+  const imperial = /(0201|0402|0603|0805|1206|1210)/.exec(fpString[pc.pcb_component_id] ?? "")?.[1]
+  if ((s.ftype === "simple_resistor" || s.ftype === "simple_capacitor") && !imperial) {
+    console.error(`ERROR: cannot derive footprint of ${s.name} (footprinter_string=${fpString[pc.pcb_component_id]})`)
+    process.exit(1)
+  }
+  const fp = imperial ?? FOOTPRINT_NAMES[lcsc] ?? ""
   rows.push({
     ref: s.name, lcsc, value: val, footprint: fp,
     x: pc.footprint_origin?.x ?? pc.center.x, y: pc.footprint_origin?.y ?? pc.center.y,

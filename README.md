@@ -49,12 +49,12 @@ Siebdruck: "JP1 TX / JP2 RX – bridge = USB, open = ext. MCU".
 ```bash
 npm install
 npm run build      # tsci build index.circuit.tsx (inkl. DRC, Autorouting)
-npm run fab        # einmal bauen, dann: Pin-1-Check, Clearance-Check (>= 0,15 mm), Gerber-ZIP (Drill-Slots korrigiert), JLC-BOM/CPL, SVG/PNG
+npm run fab        # einmal bauen, dann: Pin-1-Check, Clearance-Check (>= 0,15 mm), Gerber-ZIP (Drill-Slots korrigiert, Logo + Silk-Strichbreite >= 0,15 mm eingefügt), JLC-BOM/CPL, SVG/PNG
 ```
 
 Ergebnisse:
 
-- `fab/NE2-T1M-Breakout-gerbers.zip` – Gerber/Drill für JLCPCB
+- `fab/NE2-T1M-Breakout-gerbers.zip` – Gerber/Drill für JLCPCB (inkl. Logo, siehe unten)
 - `fab/NE2-T1M-Breakout-BOM-JLC.csv`, `fab/NE2-T1M-Breakout-CPL-JLC.csv` – JLC-PCBA (nur Top, nur SMD)
 - `docs/img/` – PCB- und Schaltplanbilder
 
@@ -72,3 +72,10 @@ Hinweise: Das Autorouting ist nicht vollständig deterministisch; nach Änderung
 - USB-C-Buchse: Lage der Steckerfront relativ zur Platinenkante
 - CPL-Rotationen im JLC-Preview (siehe `docs/BOM.md`); J1-Position (CPL nutzt den Footprint-Ursprung, tscircuits eigene Datei die Padmitte, 0,425 mm Unterschied)
 - Masseflächen mit Thermal Reliefs (4 Stege à 0,3 mm) an allen GND-Durchsteckpads und SMD-GND-Pads; Leiterbahnbreiten der Leistungsnetze sind vom Autorouter bestimmt (0,2-0,3 mm, nur ca. 0,5 A nötig)
+
+## Logo und Beschriftung
+
+- Logo (Schwan, 10 mm) auf **beiden Seiten**: oben als weißer Silkscreen rechts neben dem Modul, unten als **freiliegendes (verzinntes) Kupfer** auf der GND-Fläche (Lötstopp-Öffnung), spiegelverkehrt im Gerber, damit es von der Unterseite richtig lesbar ist. Quelle `assets/blackswan-logo.jpg`, verdickt auf >= 0,15 mm Linien/Lücken (`scripts/logo/make_logo.py` -> `assets/logo-silk.json`), eingefügt von `scripts/logo/apply-logo.mjs` (Teil von `npm run fab`).
+- **Titel "NE2-T1M Breakout" und "v0.1" stehen jetzt unten** (Bottom-Silkscreen), nicht mehr oben.
+- Gerber-Kontrollbilder: `docs/img/logo-top-silk.png`, `docs/img/logo-bottom.png` (Blick von unten), `docs/img/gerber-top.png`, `gerber-bottom.png`, `gerber-j2.png`, `gerber-jumpers.png` (erzeugt mit `scripts/logo/render_gerbers.py`). `docs/img/pcb.svg/png` enthalten das Top-Logo nur als Overlay und nicht die Bottom-Details.
+- JP1/JP2 haben Keepouts in den Lücken (kein Kupfer/keine Leiterbahn dazwischen); die BOM führt C101 und C203 (22 µF, 0805) jetzt in einer Zeile.

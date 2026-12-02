@@ -24,8 +24,10 @@ try {
   fs.mkdirSync("fab", { recursive: true })
   tsci("export", TMP, "-f", "gerbers", "-o", "fab/NE2-T1M-Breakout-gerbers.zip")
   node("scripts/fix-drill-slots.mjs", "fab/NE2-T1M-Breakout-gerbers.zip", "18")
+  node("scripts/logo/apply-logo.mjs", "fab/NE2-T1M-Breakout-gerbers.zip", "assets/logo-silk.json")
   node("scripts/make-jlc-bom-cpl.mjs", SRC)
   tsci("export", TMP, "-f", "pcb-svg", "-o", "docs/img/pcb.svg")
+  node("scripts/logo/overlay-preview.mjs", "docs/img/pcb.svg", "assets/logo-silk.json")
   tsci("export", TMP, "-f", "schematic-svg", "-o", "docs/img/schematic.svg")
   node("scripts/svg2png.mjs", "docs/img/pcb.svg", "docs/img/pcb.png", "1800")
 } finally {
