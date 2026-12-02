@@ -11,13 +11,13 @@ const j = JSON.parse(fs.readFileSync(inFile, "utf8"))
 // Footprint names for the BOM "Footprint" column (informational for JLC; LCSC part # is authoritative).
 const FOOTPRINT_NAMES = {
   "C165948": "USB-C 16P SMD (TYPE-C-31-M-12)",
-  "C2687116": "SOT-23-6",
+  "C7420376": "SOT-23-6",
   "C6186": "SOT-223",
   "C84681": "SOP-16",
 }
 const COMMENTS = {
   C165948: "USB-C 16P receptacle",
-  C2687116: "USBLC6-2SC6 (ESD)",
+  C7420376: "SRV05-4 (ESD)",
   C6186: "AMS1117-3.3",
   C269104: "PTC 500mA 6V",
 }
@@ -26,6 +26,11 @@ const COMMENTS = {
 // differs from the EasyEDA footprint orientation. CHECK EVERY ROTATION IN THE JLC PCBA 3D/2D PREVIEW and
 // put the needed offsets here, e.g. { C84681: 270 }.
 const ROTATION_OFFSET = {}
+// CPL origin note (J1 USB-C): this CPL uses pcb_component.footprint_origin (= the EasyEDA/LCSC footprint origin,
+// which is the origin JLC's own library uses for the part), e.g. J1 = (4.000, -21.880).
+// tscircuit's own pick_and_place.csv (removed from the gerber zip by scripts/fix-drill-slots.mjs) uses the
+// geometric centre of all pads (J1 = (4.000, -22.305), i.e. 0.425 mm further towards the board edge).
+// The footprint origin is the one to use; if the JLC PCBA preview shows J1 shifted by ~0.4 mm in Y, correct it there.
 
 const src = Object.fromEntries(j.filter((e) => e.type === "source_component").map((e) => [e.source_component_id, e]))
 const rows = []

@@ -9,10 +9,10 @@ Platine: 40 x 55 mm, 2 Lagen, 1,6 mm FR-4, Ecken R 2 mm. Quelle: `index.circuit.
 | U1 | Ebyte NE2-T1M (Modul, THT) | eigener Footprint (`lib/NE2T1M.tsx`) | – | – | nein (Handlötung) |
 | J1 | USB-C 16P Buchse (TYPE-C-31-M-12) | jlcpcb:C165948 | C165948 | Extended | ja |
 | J2 | Stiftleiste 1x10, 2,54 mm | THT | – | – | nein (Handlötung) |
-| JP1, JP2 | Lötjumper 2-Pad, gebrückt | solderjumper2_bridged12 | – | – | nein (Kupferbrücke) |
-| U2 | USBLC6-2SC6 (UMW) | SOT-23-6 | C2687116 | Extended | ja |
+| JP1, JP2 | Lötjumper 2-Pad, **offen** (ab Werk nicht gebrückt) | solderjumper2_p1.6_pw1.0_ph1.5 | – | – | nein (vom Nutzer gebrückt) |
+| U2 | SRV05-4 (ESD, 4 Kanäle; genutzt Pin 1/3) | jlcpcb:C7420376 | C7420376 | **Preferred** (kein Extended-Aufschlag) | ja |
 | U3 | AMS1117-3.3 | SOT-223 | C6186 | Basic | ja |
-| U4 | CH340C | SOP-16 (inline, Pads von C84681) | C84681 | Extended | ja |
+| U4 | CH340C | jlcpcb:C84681 (Pin 1 unten links, gegen den Uhrzeigersinn) | C84681 | Extended | ja |
 | F1 | PTC 500 mA hold, 6 V | 0805 | C269104 | Extended | ja |
 | R101-R104 | 10 kΩ | 0603 | C25804 | Basic | ja |
 | R105, R106 | 200 Ω | 0603 | C8218 | Basic | ja |
@@ -20,27 +20,31 @@ Platine: 40 x 55 mm, 2 Lagen, 1,6 mm FR-4, Ecken R 2 mm. Quelle: `index.circuit.
 | R301 | 1 kΩ | 0603 | C21190 | Basic | ja |
 | C101, C203 | 22 µF | 0805 | C45783 | Basic | ja |
 | C201 | 10 µF | 0805 | C15850 | Basic | ja |
-| C102, C202, C204, C301, C302 | 100 nF | 0603 | C14663 | Basic | ja |
+| C102, C103, C202, C204, C301, C302 | 100 nF (C103: RST nach GND) | 0603 | C14663 | Basic | ja |
 | H1-H4 | M3-Loch Ø 3,2 mm (NPTH) | – | – | – | – |
 
-Basic/Extended-Angaben für R-/C-Werte stammen aus den Notizen WP1-WP3 (Stand JLC-Snapshot 2026-12-01) und sind vor der Bestellung im JLC-Parts-Browser zu bestätigen. 4 Extended-Typen: J1, U2, U4, F1.
+Basic/Extended-Angaben für R-/C-Werte stammen aus den Notizen WP1-WP3 (Stand JLC-Snapshot 2026-12-01) und sind vor der Bestellung im JLC-Parts-Browser zu bestätigen. 3 Extended-Typen: J1 (USB-C), U4 (CH340C), F1 (PTC). U2 SRV05-4 ist JLC Preferred.
 
 ## Layout
 
 - Rastermaß: Ursprung = Platinenmitte. Platine x in [-20, +20], y in [-27,5, +27,5].
 - **Obere Kante (RJ45):** U1 bei (0, +7,72). Die RJ45-Front liegt 0,25 mm *hinter* der Kante (Courtyard = Gehäuse + 0,25 mm muss auf der Platine liegen, sonst Platzierungs-DRC-Fehler), Modul mittig, Pins/Lötaugen im Bereich y = +1,2 … -4,1. Unter dem Modulkörper (y > -5,0) befinden sich nur Leiterbahnen/Vias, keine Bauteile.
 - **Untere Kante (USB-C):** J1 bei (4, -21,88), Öffnung zeigt nach -Y, Schirm-Silkscreen endet bei y = -27,4 (Kante -27,5). Maß Kante-zu-Ursprung 5,62 mm (WP2 nannte 5,9 mm; aus dem Footprint ergeben sich Courtyard-Front bei -5,6 und Silkscreen-Front bei -5,39). **Vor Fertigung gegen das echte Teil prüfen.**
-- **ESD / USB:** U2 (4, -16,8) direkt hinter den Pads von J1, um 180° gedreht, damit D+ (rechts) und D- (links) ohne Kreuzung zu U4 Pin 5/6 laufen. CH340C U4 (-3, -12,8) links davon, Pins 5/6 zeigen zu U2.
-- **LDO:** F1 (11, -20,9), U3 (14,2, -12,7) rechts unten, C201/C202 am Eingang, C203/C204 am Ausgang (rechts neben dem Modul, y = -7,5).
-- **Modul-Beschaltung:** Pull-ups R101-R104 und LED-Widerstände R105/R106 in einer Reihe y = -7,2 direkt unter dem Modul-Courtyard; C101 (22 µF) und C102 (100 nF) rechts davon, ca. 7 mm Luftlinie zu Pin 11 (VCC).
-- **Header J2** (1x10) senkrecht am linken Rand bei x = -16,2, Pin 1 (5V) oben, Beschriftung rechts neben den Pins. Lötjumper JP1 (TX) und JP2 (RX) unten links, mit Beschriftung und Hinweis "cut to disconnect CH340".
+- **ESD / USB:** U2 (4, -13,6) hinter den Pads von J1. CH340C U4 (-3, -14,5) links davon, Pin 1 unten links (Footprint C84681, vorher gespiegelt), C301 bei (-9,8, -12,0) an VCC (Pin 16), C302 bei (-3,0, -19,6) an V3 (Pin 4).
+- **LDO:** F1 (11, -21,5), U3 (14,5, -12,5) rechts unten, C201/C202 am Eingang, C203/C204 am Ausgang (rechts neben dem Modul). Eine 3V3-Kupferfläche an der LDO-Tab ist mit tscircuit nicht möglich (`<copperpour>` kennt keine Teilfläche), die Tab hängt am V3V3-Trace.
+- **Modul-Beschaltung:** Pull-ups R101-R104 und LED-Widerstände R105/R106 in einer Reihe y = -7,4 direkt unter dem Modul-Courtyard; C103 (100 nF RST-GND) links davon; C102 (100 nF, y = -6,9) und C101 (22 µF) rechts bei den Pins 10/11, ca. 5-6 mm zu Pin 11 (VCC).
+- **Header J2** (1x10) senkrecht am linken Rand bei x = -15,2, Pin 1 ("5V OUT", nur Ausgang) oben, Beschriftung 1,0 mm rechts neben den Pins. Lötjumper JP1 (TX) und JP2 (RX) links neben dem CH340C (offen), Legende unten: "JP1 TX / JP2 RX / bridge = USB / open = ext. MCU".
 - **Montagelöcher** M3 (Ø 3,2 mm) bei (±16,5, ±24): 3,5 mm von beiden Kanten, Keepout-Kreis r = 4 mm (Kupfer und Bauteile), Silkscreen-Kreis Ø 6 mm.
 - **Größe:** 40 x 55 mm folgt aus Modul 32,5 mm (Höhe, RJ45 an der Kante) + ca. 22 mm für USB-C, CH340C, LDO und Lötjumper darunter; Breite = Modul 18,5 mm (inkl. Schirmlaschen) + Header-Streifen links + Platz für LDO rechts + Löcher 3,5 mm vom Rand.
-- **Leiterbahnen:** Signale 0,2-0,25 mm, Netze VBUS/V5/V3V3/GND 0,5 mm (`<net nominalTraceWidth>`), Abstand >= 0,2 mm, Via 0,3/0,6 mm. GND-Kupferfläche (Pour) auf Top und Bottom.
-- **Silkscreen:** "NE2-T1M Breakout", "v0.1" (rechts, hochkant), "USB" (unten), "ETH" (aus Modul-Footprint), Header-Pinbeschriftung, "JP1 TX", "JP2 RX", "cut to disconnect CH340", Bauteil-Referenzen.
+- **Leiterbahnen:** Signale 0,2-0,25 mm. Netze VBUS/V5/V3V3/GND sind auf 0,3 mm gesetzt (`<net nominalTraceWidth>`); 0,5 mm wurde getestet, der Autorouter plant aber mit der Mindestbreite und verbreitert nachträglich, was Kupferabstände < 0,15 mm erzeugte. Tatsächliche Breiten 0,2-0,3 mm (Ströme < 0,5 A). Kupfer-Abstand gemessen min. 0,20 mm (Prüfung in `npm run fab`, Limit 0,15 mm), 42 Vias (vorher 66), alle 0,3/0,6 mm. GND-Pour auf Top und Bottom mit Thermal Reliefs (`useThermalReliefs`, feste 4 Stege à 0,3 mm) an allen GND-Pads; Keepout um die M3-Löcher auf beiden Lagen.
+- **Silkscreen:** "NE2-T1M Breakout", "v0.1" (rechts, hochkant), "USB" (unten), "ETH" (aus Modul-Footprint), Header-Pinbeschriftung (1,0 mm), Jumper-Legende (3 Zeilen, 1,0 mm), Bauteil-Referenzen 1,0 mm (`pcbStyle.silkscreenFontSize`). Linienbreiten der Standard-Footprints (Passive 0,12 mm) sind tscircuit-intern und nicht einstellbar; Modul-Umriss/Marker 0,15 mm, der Umriss spart die Schirmpads aus.
 
 Bilder: `docs/img/pcb.png`, `docs/img/pcb.svg`, `docs/img/schematic.svg`.
 
 ## CPL / Rotation
 
-`fab/NE2-T1M-Breakout-CPL-JLC.csv` enthält die PCB-Rotation aus tscircuit (gegen den Uhrzeigersinn, Draufsicht) und die Footprint-Ursprünge (Mid X/Y). **Im JLC-Bestückungs-Preview jedes IC (U2, U3, U4, J1) auf korrekte Orientierung prüfen**: JLCs Bibliotheks-Nullstellung weicht bei SOT-23-6, SOT-223, SOP-16 und USB-C häufig um 90/180/270° ab. Korrekturen in `ROTATION_OFFSET` in `scripts/make-jlc-bom-cpl.mjs` eintragen und Skript neu laufen lassen. tscircuit selbst legt zusätzlich `bom.csv`/`pick_and_place.csv` im Gerber-ZIP ab (ungruppiert, andere Spalten).
+`fab/NE2-T1M-Breakout-CPL-JLC.csv` enthält die PCB-Rotation aus tscircuit (gegen den Uhrzeigersinn, Draufsicht) und die Footprint-Ursprünge (Mid X/Y). **Im JLC-Bestückungs-Preview jedes IC (U2, U3, U4, J1) auf korrekte Orientierung prüfen**: JLCs Bibliotheks-Nullstellung weicht bei SOT-23-6, SOT-223, SOP-16 und USB-C häufig um 90/180/270° ab. Korrekturen in `ROTATION_OFFSET` in `scripts/make-jlc-bom-cpl.mjs` eintragen und Skript neu laufen lassen. tscircuits eigene `bom.csv`/`pick_and_place.csv` werden von `scripts/fix-drill-slots.mjs` aus dem Gerber-ZIP entfernt. **J1-Offset:** das CPL nutzt den Footprint-Ursprung (4,000 / -21,880, entspricht dem LCSC-Ursprung), tscircuits eigene Datei die Padmitte (4,000 / -22,305, 0,425 mm Differenz). Maßgeblich ist der Footprint-Ursprung; im JLC-Preview prüfen.
+
+## Drill-Slots
+
+tscircuit schreibt Excellon-Slots zweizeilig (`X..Y..` / `G85X..Y..`). `scripts/fix-drill-slots.mjs` fasst sie zu einer Zeile `X..Y..G85X..Y..` zusammen und prüft, dass alle 18 plattierten Slots erhalten sind (12 Modul-Signalpads, 2 Schirmlaschen, 4 USB-C).

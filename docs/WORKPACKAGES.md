@@ -22,9 +22,11 @@ Alle Sektionen sind React-Komponenten, die eine `<group>` zurückgeben und **nur
 | `V3V3` | 3,3 V LDO-Ausgang | WP2 | WP1, WP3 |
 | `GND` | Masse | alle | alle |
 | `USB_DP` / `USB_DM` | USB D+/D− (nach ESD) | WP2 | WP3 (CH340C UD+/UD−) |
-| `NE_RXD` | Modul-Pin 8 (Eingang) | WP1 | WP3 (Jumper JP1 ← CH340C TXD; Header) |
-| `NE_TXD` | Modul-Pin 9 (Ausgang) | WP1 | WP3 (Jumper JP2 → CH340C RXD; Header) |
-| `NE_RST` | Modul-Pin 4 | WP1 | WP3 (Header) |
+| `NE_RXD` | Modul-Pin 8 (Eingang), Modulseite von JP1 | WP1 | WP3 (JP1 pin2; Header) |
+| `NE_TXD` | Modul-Pin 9 (Ausgang), Modulseite von JP2 | WP1 | WP3 (JP2 pin1; Header) |
+| `CH_TXD_R` | CH340C TXD nach R301 (1 kΩ), CH340-Seite von JP1 | WP3 | WP3 (R301 pin2, JP1 pin1) |
+| `CH_RXD` | CH340-Seite von JP2, an CH340C RXD | WP3 | WP3 (JP2 pin2, U4 RXD) |
+| `NE_RST` | Modul-Pin 4 (zusätzlich C103 100 nF nach GND) | WP1 | WP1, WP3 (Header) |
 | `NE_RELOAD` | Modul-Pin 6 | WP1 | WP3 (Header) |
 | `NE_EN` | Modul-Pin 5 | WP1 | WP3 (Header) |
 | `NE_STATE0` / `NE_STATE1` | Modul-Pins 7 / 12 | WP1 | WP3 (Header) |

@@ -121,18 +121,12 @@ export const NE2T1M = (props: Omit<ChipProps, "footprint" | "pinLabels">) => (
         {MOUNT_HOLES.map(([x, y], i) => (
           <hole key={`mh${i}`} pcbX={x} pcbY={y} diameter={3.4} />
         ))}
-        {/* body outline */}
-        <silkscreenpath
-          route={[
-            { x: X0, y: Y0 },
-            { x: X1, y: Y0 },
-            { x: X1, y: Y1 },
-            { x: X0, y: Y1 },
-            { x: X0, y: Y0 },
-          ]}
-        />
+        {/* body outline, split so it never crosses the shield pads at x=+-8.3, y=11.79 (pad zone y 10.2..13.4 skipped) */}
+        <silkscreenpath strokeWidth={0.15} route={[{ x: X0, y: 10.2 }, { x: X0, y: Y0 }, { x: X1, y: Y0 }, { x: X1, y: 10.2 }]} />
+        <silkscreenpath strokeWidth={0.15} route={[{ x: X0, y: 13.4 }, { x: X0, y: Y1 }, { x: X1, y: Y1 }, { x: X1, y: 13.4 }]} />
         {/* pin-1 marker (left of pin 1, at x<0) */}
         <silkscreenpath
+          strokeWidth={0.15}
           route={[
             { x: -6.3, y: -5.4 },
             { x: -5.8, y: -5.0 },
@@ -148,6 +142,7 @@ export const NE2T1M = (props: Omit<ChipProps, "footprint" | "pinLabels">) => (
         />
         {/* RJ45 opening marker at +Y edge */}
         <silkscreenpath
+          strokeWidth={0.15}
           route={[
             { x: -1.2, y: 17.6 },
             { x: 0, y: 18.9 },

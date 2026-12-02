@@ -6,11 +6,12 @@
   "scripts": {
     "build": "tsci build index.circuit.tsx",
     "export": "tsci export index.circuit.tsx",
-    "fab": "tsci build index.circuit.tsx && cp dist/index/circuit.json built.circuit.json && tsci export built.circuit.json -f gerbers -o fab/NE2-T1M-Breakout-gerbers.zip && node scripts/make-jlc-bom-cpl.mjs && tsci export built.circuit.json -f pcb-svg -o docs/img/pcb.svg && tsci export built.circuit.json -f schematic-svg -o docs/img/schematic.svg && node scripts/svg2png.mjs docs/img/pcb.svg docs/img/pcb.png 1800 && rm built.circuit.json"
+    "fab": "node scripts/fab.mjs"
   },
   "devDependencies": {
     "@tscircuit/cli": "^0.1.2493",
     "@types/react": "^19.3.3",
+    "fflate": "^0.8.2",
     "tscircuit": "^0.0.3308",
     "typescript": "^5.9.3"
   }

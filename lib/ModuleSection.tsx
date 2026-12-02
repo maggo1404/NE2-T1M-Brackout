@@ -21,8 +21,11 @@ export const ModuleSection = ({ placement }: SectionProps) => (
     <resistor name="R106" {...R200} connections={{ pin1: "net.V3V3", pin2: "U1.LED1_A" }} {...pl(placement, "R106", { x: 6, y: -18.5 })} />
 
     {/* Decoupling at VCC */}
-    <capacitor name="C101" {...C22U} connections={{ pin1: "U1.VCC", pin2: "net.GND" }} {...pl(placement, "C101", { x: 7.5, y: -15.2 })} maxDecouplingTraceLength={12} />
-    <capacitor name="C102" {...C100N} connections={{ pin1: "U1.VCC", pin2: "net.GND" }} {...pl(placement, "C102", { x: 4.2, y: -15.2 })} maxDecouplingTraceLength={12} />
+    <capacitor name="C101" {...C22U} connections={{ pin1: "U1.VCC", pin2: "net.GND" }} {...pl(placement, "C101", { x: 7.5, y: -15.2 })}  maxDecouplingTraceLength={20} />
+    <capacitor name="C102" {...C100N} connections={{ pin1: "U1.VCC", pin2: "net.GND" }} {...pl(placement, "C102", { x: 4.2, y: -15.2 })}  maxDecouplingTraceLength={20} />
+
+    {/* RST RC (vendor test board has 100 nF on RST): 100 nF NE_RST -> GND next to the pull-up */}
+    <capacitor name="C103" {...C100N} connections={{ pin1: "net.NE_RST", pin2: "net.GND" }} {...pl(placement, "C103", { x: -6, y: -15.2 })} />
 
     <trace from="U1.LED0_K" to="net.NE_STATE0" />
     <trace from="U1.STATE0" to="net.NE_STATE0" />

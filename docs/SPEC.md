@@ -94,18 +94,19 @@ Die gerenderte Unteransicht im Manual (S. 11) zeigt die weißen Schirmlaschen we
 ```
 USB-C ──VBUS── (PTC 500 mA) ──+5V── AMS1117-3.3 ──3V3──┬── NE2-T1M VCC
    │                                                  ├── CH340C VCC/V3
-   ├─D+/D−── USBLC6-2SC6 ── CH340C UD+/UD−            └── Header
+   ├─D+/D−── SRV05-4 ── CH340C UD+/UD−            └── Header
    └─CC1/CC2── 5,1 kΩ → GND
-CH340C TXD ── JP1 ──► NE2 RXD (8) ──► Header "RXD"
-CH340C RXD ◄── JP2 ── NE2 TxD (9) ──► Header "TXD"
+CH340C TXD ─ R301 1k ─[CH_TXD_R]─ JP1 ─[NE_RXD]─► NE2 RXD (8) ──► Header "RXD"
+CH340C RXD ◄─[CH_RXD]─ JP2 ─[NE_TXD]─ NE2 TXD (9) ──► Header "TXD"
+(JP1/JP2 ab Werk OFFEN: USB-UART funktioniert erst nach Brücken beider Jumper)
 ```
 
 - **USB-UART:** CH340C (SOP-16, interner Takt, C84681). Betrieb an **3,3 V**: VCC und V3 verbunden, je 100 nF. Kein Pegelwandler nötig. Modem-Pins (CTS/DSR/RI/DCD/DTR/RTS/R232) offen (R232 an GND, falls Datenblatt das verlangt – prüfen).
 - **USB-C:** 16-Pin-Buchse, nur USB 2.0. CC1/CC2 je 5,1 kΩ an GND (UFP/Sink). D+ (A6/B6) und D− (A7/B7) jeweils verbunden. SBU offen. Schirm an GND.
-- **ESD:** USBLC6-2SC6 an D+/D− und VBUS, direkt an der Buchse.
+- **ESD:** SRV05-4 (LCSC C7420376, JLC Preferred, SOT-23-6) an D+/D−, direkt an der Buchse. Genutzt werden nur Kanal Pin 1 (D−) und Pin 3 (D+); Pin 2 = GND, Pin 5 = VCC/VBUS, Pins 4/6 offen. Pinbelegung aus dem EasyEDA-Footprint abgeleitet und noch gegen das Hersteller-Datenblatt zu bestätigen.
 - **3,3-V-Regler:** AMS1117-3.3 (C6186, Basic), Ein 10 µF + 100 nF, Aus 22 µF + 100 nF. Budget ≈ 200 mA Modul + 20 mA CH340C.
-- **Trennung UART:** 2 Lötjumper (Default geschlossen, 2-Pad, aufkratzbar oder als offene 3-Pad-Variante – WP3 entscheidet und dokumentiert), damit ein externer MCU über den Header an die Modul-UART kann.
-- **Header J2:** 1×10, 2,54 mm, THT (vom Nutzer selbst gelötet): `5V, 3V3, GND, RXD, TXD, RST, RELOAD, EN, STATE0, STATE1` (RXD/TXD aus Modulsicht beschriftet).
+- **Trennung UART:** JP1/JP2 sind echte 2-Pad-Lötjumper, ab Werk **OFFEN** (kein `bridgedPins`). Jede Seite hat ein eigenes Netz: CH340C TXD -> R301 (1 kΩ) -> `CH_TXD_R` -> JP1 -> `NE_RXD`; `NE_TXD` -> JP2 -> `CH_RXD` -> CH340C RXD. Zum USB-Betrieb beide mit Lötzinn brücken; offen lassen für externen MCU am Header. Siebdruck: "JP1 TX / JP2 RX, bridge = USB, open = ext. MCU".
+- **Header J2:** 1×10, 2,54 mm, THT (vom Nutzer selbst gelötet); Pin 1 ("5V OUT") ist nur Ausgang, kein Einspeisen von 5 V bei angeschlossenem USB: `5V, 3V3, GND, RXD, TXD, RST, RELOAD, EN, STATE0, STATE1` (RXD/TXD aus Modulsicht beschriftet).
 - **Keine** Taster und **keine** zusätzlichen Status-LEDs (Nutzerentscheidung). Nur die RJ45-eigenen LEDs.
 - **Montage:** 4 × M3-Löcher (Ø 3,2 mm, NPTH oder GND-plattiert), Abstand Lochmitte ↔ Kante ≥ 3,5 mm.
 
@@ -113,8 +114,8 @@ CH340C RXD ◄── JP2 ── NE2 TxD (9) ──► Header "TXD"
 
 - JLCPCB, **2 Lagen**, 1,6 mm FR-4, HASL bleifrei, 1 oz.
 - JLC-PCBA einseitig (Top), **nur SMD**. NE2-T1M und Stiftleiste lötet der Nutzer selbst (`doNotPlace` bzw. aus BOM/CPL ausschließen).
-- Passive: **0603**, wo möglich **JLC Basic** (Liste siehe `docs/BOM.md`). Unvermeidliche Extended Parts: CH340C, USB-C-Buchse, ggf. USBLC6-2SC6, ggf. PTC.
-- Designregeln (Ziel, konservativ): Leiterbahn ≥ 0,2 mm Signal / ≥ 0,5 mm 5V/3V3, Abstand ≥ 0,2 mm, Via 0,3/0,6 mm, Restring ≥ 0,15 mm.
+- Passive: **0603**, wo möglich **JLC Basic** (Liste siehe `docs/BOM.md`). Unvermeidliche Extended Parts: CH340C, USB-C-Buchse, PTC (SRV05-4 ist JLC Preferred, kein Extended-Aufschlag).
+- Designregeln (Ziel, konservativ): Leiterbahn ≥ 0,2 mm Signal; 5V/3V3 Ziel ≥ 0,5 mm, tatsächlich vom Autorouter 0,2-0,3 mm (ausreichend für < 0,5 A), Kupfer-Abstand ≥ 0,15 mm (geprüft in `npm run fab`, gemessen min. 0,20 mm), Via 0,3/0,6 mm, Restring ≥ 0,15 mm.
 - USB D+/D−: als Paar, kurz, möglichst ohne Via, 90 Ω differenziell wird bei Full-Speed (12 Mbit/s) nicht kritisch.
 
 ## 7. Toolchain

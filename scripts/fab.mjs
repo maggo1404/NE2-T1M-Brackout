@@ -1,0 +1,34 @@
+// `npm run fab`: build ONCE, then export everything from that single circuit.json.
+//  1. tsci build           -> dist/index/circuit.json  (fails on any build error)
+//  2. verify-ic-orientation (pin 1 / counter-clockwise order of U2, U3, U4)
+//  3. check-clearance       (copper >= 0.15 mm everywhere, fails the run on violation)
+//  4. gerbers (tsci export) + fix-drill-slots (one-line G85, 18 plated slots, strip tscircuit bom/pnp)
+//  5. JLC BOM/CPL, pcb/schematic SVG + PNG
+import { execFileSync } from "node:child_process"
+import fs from "node:fs"
+
+const sh = (cmd, args) => {
+  console.log(`\n> ${cmd} ${args.join(" ")}`)
+  execFileSync(cmd, args, { stdio: "inherit" })
+}
+const tsci = (...a) => sh("npx", ["tsci", ...a])
+const node = (...a) => sh("node", a)
+
+const SRC = "dist/index/circuit.json"
+const TMP = "built.circuit.json" // tsci export wants a *.circuit.json file name
+try {
+  tsci("build", "index.circuit.tsx")
+  node("scripts/verify-ic-orientation.mjs", SRC)
+  node("scripts/check-clearance.mjs", SRC)
+  fs.copyFileSync(SRC, TMP)
+  fs.mkdirSync("fab", { recursive: true })
+  tsci("export", TMP, "-f", "gerbers", "-o", "fab/NE2-T1M-Breakout-gerbers.zip")
+  node("scripts/fix-drill-slots.mjs", "fab/NE2-T1M-Breakout-gerbers.zip", "18")
+  node("scripts/make-jlc-bom-cpl.mjs", SRC)
+  tsci("export", TMP, "-f", "pcb-svg", "-o", "docs/img/pcb.svg")
+  tsci("export", TMP, "-f", "schematic-svg", "-o", "docs/img/schematic.svg")
+  node("scripts/svg2png.mjs", "docs/img/pcb.svg", "docs/img/pcb.png", "1800")
+} finally {
+  fs.rmSync(TMP, { force: true })
+}
+console.log("\nfab: OK")

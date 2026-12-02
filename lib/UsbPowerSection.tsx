@@ -30,16 +30,14 @@ export const UsbPowerSection = ({ placement }: SectionProps) => (
     <resistor name="R201" resistance="5.1k" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C23186"] }} {...pl(placement, "R201", { x: -6, y: -2 })} connections={{ pin1: "net.CC1", pin2: "net.GND" }} />
     <resistor name="R202" resistance="5.1k" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C23186"] }} {...pl(placement, "R202", { x: -6, y: 0.5 })} connections={{ pin1: "net.CC2", pin2: "net.GND" }} />
 
-    {/* U2: ESD protection on D+/D- (USBLC6-2SC6, UMW C2687116) */}
+    {/* U2: ESD protection on D+/D- (SRV05-4, hongjiacheng C7420376 (JLC Preferred); SRV05-4 has 4 independent I/O channels: pin 1 = D-, pin 3 = D+ used, pins 4/6 left open; 2 GND, 5 VCC (=VBUS)) */}
     <chip
       name="U2"
-      footprint="jlcpcb:C2687116"
-      supplierPartNumbers={{ jlcpcb: ["C2687116"] }} {...pl(placement, "U2", { x: 0, y: -1.5 })}
+      footprint="jlcpcb:C7420376"
+      supplierPartNumbers={{ jlcpcb: ["C7420376"] }} {...pl(placement, "U2", { x: 0, y: -1.5 })}
       connections={{
-        pin1: "net.USB_DP",
-        pin6: "net.USB_DP",
-        pin3: "net.USB_DM",
-        pin4: "net.USB_DM",
+        pin1: "net.USB_DM",
+        pin3: "net.USB_DP",
         pin2: "net.GND",
         pin5: "net.VBUS",
       }}
