@@ -3,13 +3,17 @@
 | WP | Inhalt | Datei(en) | Abhängig von | Status |
 |---|---|---|---|---|
 | WP0 | Datenblatt/Footprint beschaffen, Spezifikation, Toolchain | `docs/SPEC.md`, `package.json` | – | erledigt (Orchestrator) |
-| WP1 | NE2-T1M-Footprint + Modul-Beschaltung | `lib/NE2T1M.tsx`, `lib/ModuleSection.tsx`, `scripts/verify-footprint.mjs`, `tests/wp1.circuit.tsx` | WP0 | offen |
-| WP2 | USB-C, ESD, PTC, 3,3-V-LDO | `lib/UsbPowerSection.tsx`, `tests/wp2.circuit.tsx` | WP0 | offen |
-| WP3 | CH340C, UART-Lötjumper, Header J2 | `lib/UartSection.tsx`, `tests/wp3.circuit.tsx` | WP0 | offen |
-| WP4 | Integration: Board, Platzierung, Montagelöcher, Routing, DRC, Gerber/BOM/CPL | `index.circuit.tsx`, `docs/BOM.md`, `fab/` | WP1–3 | offen |
-| R1 | Review Footprint vs. Datenblatt/PcbLib (unabhängig) | `reviews/R1-footprint.md` | WP1 | offen |
-| R2 | Review Schaltung/Elektrik (unabhängig) | `reviews/R2-schematic.md` | WP4 | offen |
-| R3 | Review JLC-Teile/BOM/CPL + DFM/Layout (unabhängig) | `reviews/R3-bom-dfm.md` | WP4 | offen |
+| WP1 | NE2-T1M-Footprint + Modul-Beschaltung | `lib/NE2T1M.tsx`, `lib/ModuleSection.tsx`, `scripts/verify-footprint.mjs`, `tests/wp1.circuit.tsx` | WP0 | erledigt |
+| WP2 | USB-C, ESD, PTC, 3,3-V-LDO | `lib/UsbPowerSection.tsx`, `tests/wp2.circuit.tsx` | WP0 | erledigt |
+| WP3 | CH340C, UART-Lötjumper, Header J2 | `lib/UartSection.tsx`, `tests/wp3.circuit.tsx` | WP0 | erledigt |
+| WP4 | Integration: Board, Platzierung, Montagelöcher, Routing, DRC, Gerber/BOM/CPL | `index.circuit.tsx`, `docs/BOM.md`, `fab/` | WP1–3 | erledigt |
+| R1 | Review Footprint vs. Datenblatt/PcbLib (unabhängig) | `reviews/R1-footprint.md` | WP1 | erledigt |
+| R2 | Review Schaltung/Elektrik (unabhängig) | `reviews/R2-schematic.md` | WP4 | erledigt |
+| R3 | Review JLC-Teile/BOM/CPL + DFM/Layout (unabhängig) | `reviews/R3-bom-dfm.md` | WP4 | erledigt |
+| WP5 | Fixes aus R2/R3 (CH340C-Orientierung, offene Lötjumper, SRV05-4, RST-C, Bohrdatei, Abstände, Thermals) | diverse | R2, R3 | erledigt |
+| R4 | Abschluss-Review Fertigungsdaten | `reviews/R4-final.md` | WP5 | erledigt (bedingt Go) |
+| WP6 | Logo beidseitig + Fixes aus R4 | `scripts/logo/`, `assets/` | R4 | erledigt |
+| R5 | Regressions-Review | `reviews/R5-regression.md` | WP6 | erledigt (Go) |
 
 ## Schnittstellen-Vertrag (globale Netze)
 
