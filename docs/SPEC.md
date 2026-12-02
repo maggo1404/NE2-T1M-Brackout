@@ -73,7 +73,7 @@ Hersteller: Pad 1,6 × 1,0 mm, Bohrung Ø 0,8 mm (→ Restring nur 0,1 mm, unter
 ### 4.3 Schirmlaschen (durchkontaktiert, Langloch, Netz GND)
 
 Hersteller: Pad 1,0 (x) × 2,8 (y), Langloch 0,8 (x) × 2,0 (y).
-**Breakout: Pad 1,4 (x) × 3,0 (y)** (Restring ≥ 0,3 mm), Langloch unverändert.
+**Breakout: Pad oval (pill) 1,4 (x) × 3,0 (y)** (Restring ≥ 0,3 mm), Langloch unverändert. Pad muss oval sein: als Rechteck läge es nur 0,13 mm vom Ø3,4-Haltestift-Loch entfernt (oval: 0,42 mm, R1).
 Positionen: (−8,30, +11,79) und (+8,30, +11,79).
 
 ### 4.4 Haltestifte (NPTH)
@@ -83,7 +83,7 @@ Positionen: (−8,30, +11,79) und (+8,30, +11,79).
 ### 4.5 Gehäuse / Silkscreen / Courtyard
 
 Gehäuse-Rechteck x ∈ [−8,30, +8,30], y ∈ [−12,97, +19,53] (16,6 × 32,5 mm).
-Courtyard: Gehäuse + 0,25 mm. RJ45-Front (y = +19,53) **bündig zur Platinenkante** (max. 0,5 mm Überstand erlaubt).
+Courtyard: Gehäuse + 0,25 mm, in x jedoch mindestens bis ±9,25 mm, damit die Schirm-Pads (bis x = ±9,0) eingeschlossen sind (R1). RJ45-Front (y = +19,53) **bündig zur Platinenkante** (max. 0,5 mm Überstand erlaubt).
 
 ### 4.6 Bekannte Unstimmigkeit
 
