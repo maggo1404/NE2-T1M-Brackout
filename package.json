@@ -1,0 +1,16 @@
+{
+  "name": "ne2-t1m-breakout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsci build index.circuit.tsx",
+    "export": "tsci export index.circuit.tsx"
+  },
+  "devDependencies": {
+    "@tscircuit/cli": "^0.1.2493",
+    "@types/react": "^19.3.3",
+    "tscircuit": "^0.0.3308",
+    "typescript": "^5.9.3"
+  }
+}
