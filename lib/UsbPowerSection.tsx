@@ -1,15 +1,13 @@
+import { pl, type SectionProps } from "./placement"
 // WP2: USB-C input, PTC, ESD protection and 3.3 V LDO.
 // Global nets exposed: VBUS, V5, V3V3, GND, USB_DP, USB_DM.
-export const UsbPowerSection = () => (
-  <group name="UsbPowerSection">
+export const UsbPowerSection = ({ placement }: SectionProps) => (
+  <group name="UsbPowerSection" pcbX={0} pcbY={0}>
     {/* J1: USB-C 16-pin receptacle, USB 2.0 only (C165948 TYPE-C-31-M-12) */}
     <chip
       name="J1"
       footprint="jlcpcb:C165948"
-      supplierPartNumbers={{ jlcpcb: ["C165948"] }}
-      pcbX={0}
-      pcbY={-9}
-      pcbRotation={0}
+      supplierPartNumbers={{ jlcpcb: ["C165948"] }} {...pl(placement, "J1", { x: 0, y: -9, rot: 0 })}
       connections={{
         A4B9: "net.VBUS",
         B4A9: "net.VBUS",
@@ -29,18 +27,14 @@ export const UsbPowerSection = () => (
     />
 
     {/* CC pull-downs: separate 5.1k per CC pin (UFP/sink) */}
-    <resistor name="R201" resistance="5.1k" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C23186"] }}
-      pcbX={-6} pcbY={-2} connections={{ pin1: "net.CC1", pin2: "net.GND" }} />
-    <resistor name="R202" resistance="5.1k" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C23186"] }}
-      pcbX={-6} pcbY={0.5} connections={{ pin1: "net.CC2", pin2: "net.GND" }} />
+    <resistor name="R201" resistance="5.1k" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C23186"] }} {...pl(placement, "R201", { x: -6, y: -2 })} connections={{ pin1: "net.CC1", pin2: "net.GND" }} />
+    <resistor name="R202" resistance="5.1k" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C23186"] }} {...pl(placement, "R202", { x: -6, y: 0.5 })} connections={{ pin1: "net.CC2", pin2: "net.GND" }} />
 
     {/* U2: ESD protection on D+/D- (USBLC6-2SC6, UMW C2687116) */}
     <chip
       name="U2"
       footprint="jlcpcb:C2687116"
-      supplierPartNumbers={{ jlcpcb: ["C2687116"] }}
-      pcbX={0}
-      pcbY={-1.5}
+      supplierPartNumbers={{ jlcpcb: ["C2687116"] }} {...pl(placement, "U2", { x: 0, y: -1.5 })}
       connections={{
         pin1: "net.USB_DP",
         pin6: "net.USB_DP",
@@ -52,25 +46,18 @@ export const UsbPowerSection = () => (
     />
 
     {/* F1: PTC, 500 mA hold, VBUS -> V5 (Brightking SMD0805B050TF) */}
-    <resistor name="F1" resistance="0" footprint="0805" supplierPartNumbers={{ jlcpcb: ["C269104"] }}
-      pcbX={5} pcbY={-1.5} connections={{ pin1: "net.VBUS", pin2: "net.V5" }} />
+    <resistor name="F1" resistance="0" footprint="0805" supplierPartNumbers={{ jlcpcb: ["C269104"] }} {...pl(placement, "F1", { x: 5, y: -1.5 })} connections={{ pin1: "net.VBUS", pin2: "net.V5" }} />
 
     {/* U3: AMS1117-3.3 */}
     <chip
       name="U3"
       footprint="jlcpcb:C6186"
-      supplierPartNumbers={{ jlcpcb: ["C6186"] }}
-      pcbX={12}
-      pcbY={4}
+      supplierPartNumbers={{ jlcpcb: ["C6186"] }} {...pl(placement, "U3", { x: 12, y: 4 })}
       connections={{ pin1: "net.GND", pin2: "net.V3V3", pin3: "net.V5", pin4: "net.V3V3" }}
     />
-    <capacitor name="C201" capacitance="10uF" footprint="0805" supplierPartNumbers={{ jlcpcb: ["C15850"] }}
-      pcbX={7} pcbY={9} connections={{ pin1: "net.V5", pin2: "net.GND" }} />
-    <capacitor name="C202" capacitance="100nF" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C14663"] }}
-      pcbX={11} pcbY={9} connections={{ pin1: "net.V5", pin2: "net.GND" }} />
-    <capacitor name="C203" capacitance="22uF" footprint="0805" supplierPartNumbers={{ jlcpcb: ["C45783"] }}
-      pcbX={15} pcbY={9} connections={{ pin1: "net.V3V3", pin2: "net.GND" }} />
-    <capacitor name="C204" capacitance="100nF" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C14663"] }}
-      pcbX={19} pcbY={9} connections={{ pin1: "net.V3V3", pin2: "net.GND" }} />
+    <capacitor name="C201" capacitance="10uF" footprint="0805" supplierPartNumbers={{ jlcpcb: ["C15850"] }} {...pl(placement, "C201", { x: 7, y: 9 })} connections={{ pin1: "net.V5", pin2: "net.GND" }} />
+    <capacitor name="C202" capacitance="100nF" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C14663"] }} {...pl(placement, "C202", { x: 11, y: 9 })} connections={{ pin1: "net.V5", pin2: "net.GND" }} />
+    <capacitor name="C203" capacitance="22uF" footprint="0805" supplierPartNumbers={{ jlcpcb: ["C45783"] }} {...pl(placement, "C203", { x: 15, y: 9 })} connections={{ pin1: "net.V3V3", pin2: "net.GND" }} />
+    <capacitor name="C204" capacitance="100nF" footprint="0603" supplierPartNumbers={{ jlcpcb: ["C14663"] }} {...pl(placement, "C204", { x: 19, y: 9 })} connections={{ pin1: "net.V3V3", pin2: "net.GND" }} />
   </group>
 )

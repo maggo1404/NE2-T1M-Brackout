@@ -158,7 +158,7 @@ export const NE2T1M = (props: Omit<ChipProps, "footprint" | "pinLabels">) => (
         <courtyardrect
           pcbX={0}
           pcbY={(Y0 + Y1) / 2}
-          width={X1 - X0 + 0.5}
+          width={18.5}
           height={Y1 - Y0 + 0.5}
         />
       </footprint>
