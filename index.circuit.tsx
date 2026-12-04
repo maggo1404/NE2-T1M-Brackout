@@ -21,9 +21,9 @@ const placement: Placement = {
   R106: { x: 3.2, y: -7.4, rot: 90 }, // LED1 anode pin 15
   R103: { x: 9.6, y: -7.4, rot: 90 },
   R104: { x: 11.4, y: -7.4, rot: 90 },
-  C103: { x: -5.4, y: -7.4, rot: 90 },
-  C102: { x: 5.6, y: -6.9, rot: 90 },
-  C101: { x: 7.4, y: -6.9, rot: 90 },
+  C103: { x: -5.4, y: -7.4, rot: 270 },
+  C102: { x: 5.6, y: -7.0, rot: 90 },
+  C101: { x: 7.4, y: -7.2, rot: 90 },
   // USB
   J1: { x: 4, y: J1_Y, rot: 0 },
   U2: { x: 4, y: -13.6, rot: 0 },
@@ -40,7 +40,7 @@ const placement: Placement = {
   U4: { x: -3.0, y: -14.5, rot: 0 },
   C301: { x: -9.8, y: -12.0, rot: 0 },
   C302: { x: -3.0, y: -19.6, rot: 0 },
-  R301: { x: -7.6, y: -19.8, rot: 0 },
+  R301: { x: -7.6, y: -19.8, rot: 180 },
   JP1: { x: -12.4, y: -16.0, rot: 0 },
   JP2: { x: -12.4, y: -19.4, rot: 0 },
   // header on the left edge, pin 1 (5V) at the top
@@ -63,7 +63,6 @@ export default () => (
     borderRadius="2mm"
     pcbStyle={{ silkscreenFontSize: 1.0 }}
     layers={2}
-    placementDrcChecksDisabled
     minTraceWidth="0.2mm"
     nominalTraceWidth="0.25mm"
     minTraceToPadEdgeClearance="0.2mm"
@@ -76,6 +75,13 @@ export default () => (
     <net name="V5" nominalTraceWidth="0.3mm" minTraceClearance="0.2mm" />
     <net name="V3V3" nominalTraceWidth="0.3mm" minTraceClearance="0.2mm" />
     <net name="GND" nominalTraceWidth="0.3mm" minTraceClearance="0.2mm" />
+
+    {/* Schematic: one A4 sheet, four functional sections (members placed with schX/schY in lib/*.tsx) */}
+    <schematicsheet name="Main" displayName="NE2-T1M Breakout" sheetIndex={0} />
+    <schematicsection name="USB & Power" displayName="USB & Power (USB-C, ESD, PTC, 3V3 LDO)" />
+    <schematicsection name="USB-UART" displayName="USB-UART (CH340C)" />
+    <schematicsection name="NE2-T1M Module" displayName="NE2-T1M Module" />
+    <schematicsection name="Header & Jumpers" displayName="Header J2 & UART Jumpers" />
 
     <ModuleSection placement={placement} />
     <UsbPowerSection placement={placement} />
@@ -94,9 +100,9 @@ export default () => (
         Top: the 0.6 mm gaps (+0.3 mm beyond the pad ends) and the strip between the two jumpers stay free of traces and pour.
         Bottom: the whole jumper block + 0.3 mm (no pads there, so nothing may run or pour underneath).
         (A keepout may not overlap pad copper, so the pads themselves cannot be covered; hence placementDrcChecksDisabled on the board.) */}
-    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-11.6} pcbY={-16.0} layers={["top"]} />
-    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-11.6} pcbY={-19.4} layers={["top"]} />
-    <keepout shape="rect" width="2.6mm" height="1.7mm" pcbX={-11.6} pcbY={-17.7} layers={["top"]} />
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-11.6} pcbY={-16.0} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-11.6} pcbY={-19.4} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="2.6mm" height="1.7mm" pcbX={-11.6} pcbY={-17.7} layers={["top"]} allowPlacements />
     <keepout shape="rect" width="3.2mm" height="5.5mm" pcbX={-11.6} pcbY={-17.7} layers={["bottom"]} />
 
     <copperpour name="GND_TOP" layer="top" connectsTo="net.GND" boardEdgeMargin="0.5mm" clearance="0.25mm" useThermalReliefs />
