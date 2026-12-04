@@ -1,6 +1,8 @@
 // Ebyte NE2-T1M footprint, per docs/SPEC.md section 4.
 // Top view, y up, mm. RJ45 opening faces +Y. Pin 1 at x < 0.
 import type { ChipProps } from "tscircuit"
+// Self-built 3D model (assets/models/ne2-t1m/README.md). Same frame as this footprint.
+import ne2t1mGlb from "../assets/models/ne2-t1m/NE2-T1M.glb"
 
 export const ne2t1mPinLabels = {
   pin1: "RXD0",
@@ -60,7 +62,9 @@ const Y1 = 19.53
 export const NE2T1M = (props: Omit<ChipProps, "footprint" | "pinLabels">) => (
   <chip
     manufacturerPartNumber="NE2-T1M"
-    doNotPlace
+    // hand soldered: excluded from JLC BOM/CPL by name (scripts/make-jlc-bom-cpl.mjs). Not doNotPlace,
+    // because doNotPlace suppresses the 3D model.
+    cadModel={{ glbUrl: ne2t1mGlb, modelOriginPosition: { x: 0, y: 0, z: 0 } }}
     pinLabels={ne2t1mPinLabels}
     schPinArrangement={{
       leftSide: {

@@ -6,12 +6,14 @@
   "scripts": {
     "build": "tsci build index.circuit.tsx",
     "export": "tsci export index.circuit.tsx",
-    "fab": "node scripts/fab.mjs"
+    "fab": "node scripts/fab.mjs",
+    "check": "node scripts/check.mjs"
   },
   "devDependencies": {
     "@tscircuit/cli": "^0.1.2493",
     "@types/react": "^19.3.3",
     "fflate": "^0.8.2",
+    "three": "^0.170.0",
     "tscircuit": "^0.0.3308",
     "typescript": "^5.9.3"
   }

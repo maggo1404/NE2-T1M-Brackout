@@ -84,7 +84,6 @@ export const UartSection = ({ placement }: SectionProps) => (
       pinCount={10}
       pitch="2.54mm"
       gender="male"
-      doNotPlace
       pinLabels={{
         pin1: "V5",
         pin2: "V3V3",

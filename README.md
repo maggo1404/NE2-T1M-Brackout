@@ -4,6 +4,12 @@
 
 Breakout-Platine (40 x 55 mm, 2 Lagen) für das Ebyte-Modul **NE2-T1M** (UART zu Ethernet, RJ45 integriert) mit USB-C-Stromversorgung und USB-UART-Wandler (CH340C). Entworfen mit [tscircuit](https://tscircuit.com).
 
+| Bestückt (USB-Seite) | RJ45-Seite | Unterseite |
+|---|---|---|
+| ![3D bestückt, USB-Seite](docs/img/3d-usb.png) | ![3D bestückt, RJ45-Seite](docs/img/3d-front.png) | ![3D Unterseite](docs/img/3d-bottom.png) |
+
+*3D-Rendering aus `npm run fab` (`scripts/render-3d.cjs`). Das NE2-T1M-Modell ist selbst erstellt (`assets/models/ne2-t1m/`, aus Datenblattmaßen und Produktfoto; der Hersteller stellt kein 3D-Modell bereit). Die Logos fehlen im 3D-Bild, weil sie erst nachträglich in die Gerber eingefügt werden.*
+
 ## Funktion
 
 - USB-C (nur USB 2.0, 5,1 kΩ CC-Widerstände) -> PTC 500 mA -> AMS1117-3.3 -> 3,3 V für Modul und CH340C
@@ -49,22 +55,31 @@ Siebdruck: "JP1 TX / JP2 RX – bridge = USB, open = ext. MCU".
 ```bash
 npm install
 npm run build      # tsci build index.circuit.tsx (inkl. DRC, Autorouting)
-npm run fab        # einmal bauen, dann: Pin-1-Check, Clearance-Check (>= 0,15 mm), Gerber-ZIP (Drill-Slots korrigiert, Logo + Silk-Strichbreite >= 0,15 mm eingefügt), JLC-BOM/CPL, SVG/PNG
+npm run fab        # einmal bauen, dann: Pin-1-Check, Clearance-Check (>= 0,15 mm), Gerber-ZIP (Drill-Slots korrigiert, Logo + Silk-Strichbreite >= 0,15 mm eingefügt), JLC-BOM/CPL, SVG/PNG, 3D-Renderings
 ```
 
 Ergebnisse:
 
 - `fab/NE2-T1M-Breakout-gerbers.zip` – Gerber/Drill für JLCPCB (inkl. Logo, siehe unten)
 - `fab/NE2-T1M-Breakout-BOM-JLC.csv`, `fab/NE2-T1M-Breakout-CPL-JLC.csv` – JLC-PCBA (nur Top, nur SMD)
-- `docs/img/` – PCB- und Schaltplanbilder
+- `docs/img/` – PCB- und Schaltplanbilder, 3D-Renderings (`3d-*.png`)
 
 Der Lauf bricht ab, wenn ein Prüfschritt fehlschlägt (`scripts/verify-ic-orientation.mjs`, `scripts/check-clearance.mjs`, `scripts/fix-drill-slots.mjs`: erwartet 18 plattierte Slots, entfernt tscircuits eigene bom.csv/pick_and_place.csv aus dem ZIP).
 
 Hinweise: Das Autorouting ist nicht vollständig deterministisch; nach Änderungen erneut bauen und DRC prüfen. 3D-Modell-Downloads (modelcdn.tscircuit.com) schlagen in gesperrten Netzen fehl, das ist unkritisch.
 
+## Prüfungen
+
+```bash
+npm run check   # tscircuit-Skill-Kette: source, netlist, pin_specification, schematic-placement, placement (bricht bei Fehlern ab)
+npm run fab     # führt zusätzlich `tsci check placement` aus und bricht bei Courtyard-Kollisionen ab
+```
+
+Nach dem Build (`dist/index/circuit.json`) zusätzlich: `npx tsci check shorts|pcb-style|routing-difficulty dist/index/circuit.json`. Verbleibende, bewusst akzeptierte Hinweise stehen in `docs/DECISIONS.md`. Der Schaltplan (`docs/img/schematic.png`) ist in die Abschnitte "USB & Power", "USB-UART", "NE2-T1M Module" und "Header & Jumpers" gegliedert.
+
 ## Weitere Dokumentation
 
-`docs/SPEC.md` (Spezifikation), `docs/BOM.md` (Stückliste, Layout, CPL-Hinweise), `docs/WORKPACKAGES.md`, `docs/wp2-notes.md`, `docs/wp3-notes.md`.
+`docs/SPEC.md` (Spezifikation), `docs/BOM.md` (Stückliste, Layout, CPL-Hinweise), `docs/WORKPACKAGES.md`, `docs/DECISIONS.md`, `docs/wp2-notes.md`, `docs/wp3-notes.md`.
 
 ## Vor der Fertigung prüfen
 

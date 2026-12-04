@@ -1,6 +1,6 @@
 // Derives JLCPCB BOM + CPL (pick & place) CSVs from dist/index/circuit.json.
 // Usage: node scripts/make-jlc-bom-cpl.mjs [circuit.json] [outdir]
-// Parts with do_not_place (U1 module, J2 header, JP1/JP2) are excluded.
+// Hand-soldered parts (HAND_SOLDERED: U1 module, J2 header) and parts with do_not_place (JP1/JP2) are excluded.
 import fs from "node:fs"
 import path from "node:path"
 
@@ -32,6 +32,8 @@ const ROTATION_OFFSET = {}
 // geometric centre of all pads (J1 = (4.000, -22.305), i.e. 0.425 mm further towards the board edge).
 // The footprint origin is the one to use; if the JLC PCBA preview shows J1 shifted by ~0.4 mm in Y, correct it there.
 
+// Hand soldered by the user; kept without doNotPlace so they show in the 3D view.
+const HAND_SOLDERED = new Set(["U1", "J2"])
 const src = Object.fromEntries(j.filter((e) => e.type === "source_component").map((e) => [e.source_component_id, e]))
 // Footprint of the passives comes from the source footprint prop (kept by tscircuit in cad_component.footprinter_string,
 // e.g. "cap0805"), NOT from the pad size/rotation. Identical LCSC parts end up in one BOM line.
@@ -39,7 +41,7 @@ const fpString = Object.fromEntries(j.filter((e) => e.type === "cad_component" &
 const rows = []
 for (const pc of j.filter((e) => e.type === "pcb_component")) {
   const s = src[pc.source_component_id]
-  if (!s || pc.do_not_place || s.do_not_place) continue
+  if (!s || pc.do_not_place || s.do_not_place || HAND_SOLDERED.has(s.name)) continue
   const lcsc = s.supplier_part_numbers?.jlcpcb?.[0]
   if (!lcsc) {
     console.warn(`WARNING: ${s.name} has no LCSC part number, skipped`)

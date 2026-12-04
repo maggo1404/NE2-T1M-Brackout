@@ -113,7 +113,7 @@ CH340C RXD ◄─[CH_RXD]─ JP2 ─[NE_TXD]─ NE2 TXD (9) ──► Header "TX
 ## 6. Fertigung
 
 - JLCPCB, **2 Lagen**, 1,6 mm FR-4, HASL bleifrei, 1 oz.
-- JLC-PCBA einseitig (Top), **nur SMD**. NE2-T1M und Stiftleiste lötet der Nutzer selbst (`doNotPlace` bzw. aus BOM/CPL ausschließen).
+- JLC-PCBA einseitig (Top), **nur SMD**. NE2-T1M und Stiftleiste lötet der Nutzer selbst (U1/J2 per Name aus BOM/CPL ausgeschlossen, damit ihre 3D-Modelle sichtbar bleiben; JP1/JP2 `doNotPlace`).
 - Passive: **0603**, wo möglich **JLC Basic** (Liste siehe `docs/BOM.md`). Unvermeidliche Extended Parts: CH340C, USB-C-Buchse, PTC (SRV05-4 ist JLC Preferred, kein Extended-Aufschlag).
 - Designregeln (Ziel, konservativ): Leiterbahn ≥ 0,2 mm Signal; 5V/3V3 Ziel ≥ 0,5 mm, tatsächlich vom Autorouter 0,2-0,3 mm (ausreichend für < 0,5 A), Kupfer-Abstand ≥ 0,15 mm (geprüft in `npm run fab`, gemessen min. 0,20 mm), Via 0,3/0,6 mm, Restring ≥ 0,15 mm.
 - USB D+/D−: als Paar, kurz, möglichst ohne Via, 90 Ω differenziell wird bei Full-Speed (12 Mbit/s) nicht kritisch.
