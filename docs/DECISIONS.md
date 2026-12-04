@@ -17,3 +17,7 @@ Eine A4-Sheet "Main", vier Sections. Gruppen (`ModuleSection` usw.) brauchen `sc
 
 ## Restpunkte `routing-difficulty`
 Zwei lokale Hinweise (0,1 % Ausfallwahrscheinlichkeit) bei J1/R201/R202/F1 und im U1-Bereich: nicht handlungsrelevant, Routing ist vollständig, keine Shorts.
+
+## 3D-Modell NE2-T1M und `doNotPlace` (WP8)
+Ebyte liefert kein 3D-Modell (PcbLib ohne STEP, nicht bei LCSC/SamacSys). Das Modell in `assets/models/ne2-t1m/` ist mit CadQuery aus Datenblattmaßen und Produktfoto gebaut, im Footprint-Koordinatensystem (`modelOriginPosition` {0,0,0} ist nötig, sonst 0,38 mm Versatz). Die GLB braucht echte PBR-Materialien; reine Vertex-Farben verwirft der tscircuit-GLB-Export.
+`doNotPlace` unterdrückt in tscircuit das 3D-Modell. U1 und J2 haben es daher nicht mehr; `scripts/make-jlc-bom-cpl.mjs` schließt sie per Name aus (`HAND_SOLDERED`) und bricht ab, wenn einer der Namen nicht mehr existiert. Gerber unverändert (keine SMD-Pads, keine Paste an U1/J2, R6 geprüft).

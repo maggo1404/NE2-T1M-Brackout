@@ -16,6 +16,7 @@
 | R5 | Regressions-Review | `reviews/R5-regression.md` | WP6 | erledigt (Go) |
 | WP7 | tscircuit-Skill anwenden: Courtyard-Fixes (C101/C102, Rotation C103/R301), `placementDrcChecksDisabled` entfernt (Keepouts mit `allowPlacements`), pinLabels/pinAttributes (U2/U3/U4/J1), Schaltplan mit `<schematicsheet>`/`<schematicsection>`, `npm run check`, Platzierungs-Check in `npm run fab` | `index.circuit.tsx`, `lib/*.tsx`, `scripts/check.mjs`, `scripts/fab.mjs`, `docs/DECISIONS.md` | R5 | erledigt |
 | WP8 | 3D-Modell NE2-T1M: Suche (Ebyte-PcbLib ohne STEP, nicht bei LCSC/SamacSys) -> eigenes CadQuery-Modell, `cadModel` an U1, U1/J2 ohne `doNotPlace` (BOM/CPL-Ausschluss per Name), 3D-Renderings in README | `assets/models/ne2-t1m/`, `lib/NE2T1M.tsx`, `scripts/render-3d.cjs` | WP7 | erledigt |
+| R6 | Regressions-Review WP7+WP8 (unabhängig) | `reviews/R6-regression.md` | WP8 | erledigt (Go) |
 
 ## Schnittstellen-Vertrag (globale Netze)
 

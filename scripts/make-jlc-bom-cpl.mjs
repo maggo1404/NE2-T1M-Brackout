@@ -35,6 +35,13 @@ const ROTATION_OFFSET = {}
 // Hand soldered by the user; kept without doNotPlace so they show in the 3D view.
 const HAND_SOLDERED = new Set(["U1", "J2"])
 const src = Object.fromEntries(j.filter((e) => e.type === "source_component").map((e) => [e.source_component_id, e]))
+// Guard: a renamed hand-soldered part would silently end up in the BOM/CPL (J2 carries an LCSC number).
+for (const n of HAND_SOLDERED) {
+  if (!Object.values(src).some((s) => s.name === n)) {
+    console.error(`ERROR: hand-soldered part ${n} not found (renamed?), update HAND_SOLDERED`)
+    process.exit(1)
+  }
+}
 // Footprint of the passives comes from the source footprint prop (kept by tscircuit in cad_component.footprinter_string,
 // e.g. "cap0805"), NOT from the pad size/rotation. Identical LCSC parts end up in one BOM line.
 const fpString = Object.fromEntries(j.filter((e) => e.type === "cad_component" && e.footprinter_string).map((e) => [e.pcb_component_id, e.footprinter_string]))

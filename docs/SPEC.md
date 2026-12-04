@@ -122,4 +122,4 @@ CH340C RXD ◄─[CH_RXD]─ JP2 ─[NE_TXD]─ NE2 TXD (9) ──► Header "TX
 
 - `tscircuit` + `@tscircuit/cli` (lokal in `node_modules`), Build: `npx tsci build index.circuit.tsx`
 - JLC-Footprints direkt per `footprint="jlcpcb:Cxxxx"` (lädt von easyeda.com).
-- 3D-Modelle (modelcdn.tscircuit.com) sind in dieser Umgebung gesperrt → Warnungen dazu ignorieren.
+- 3D-Modelle: EasyEDA-Modelle für die JLC-Teile; NE2-T1M selbst erstellt (`assets/models/ne2-t1m/`, kein Herstellermodell verfügbar, Maße aus Datenblatt/Foto, ersetzt nicht den 1:1-Ausdruck-Abgleich).
