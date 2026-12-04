@@ -3,3 +3,4 @@ dist/
 .tscircuit/
 .tscircuit-build-history
 *.log
+checks/
