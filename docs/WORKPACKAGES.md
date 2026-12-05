@@ -17,6 +17,7 @@
 | WP7 | tscircuit-Skill anwenden: Courtyard-Fixes (C101/C102, Rotation C103/R301), `placementDrcChecksDisabled` entfernt (Keepouts mit `allowPlacements`), pinLabels/pinAttributes (U2/U3/U4/J1), Schaltplan mit `<schematicsheet>`/`<schematicsection>`, `npm run check`, Platzierungs-Check in `npm run fab` | `index.circuit.tsx`, `lib/*.tsx`, `scripts/check.mjs`, `scripts/fab.mjs`, `docs/DECISIONS.md` | R5 | erledigt |
 | WP8 | 3D-Modell NE2-T1M: Suche (Ebyte-PcbLib ohne STEP, nicht bei LCSC/SamacSys) -> eigenes CadQuery-Modell, `cadModel` an U1, U1/J2 ohne `doNotPlace` (BOM/CPL-Ausschluss per Name), 3D-Renderings in README | `assets/models/ne2-t1m/`, `lib/NE2T1M.tsx`, `scripts/render-3d.cjs` | WP7 | erledigt |
 | R6 | Regressions-Review WP7+WP8 (unabhängig) | `reviews/R6-regression.md` | WP8 | erledigt (Go) |
+| WP9 | Handbestückungs-Variante: eigene Platine `hand.circuit.tsx` (alle R/C 0805 mit Handlöt-Pads, ESD diskret D201-D203 statt U2), `variant`-Prop der Sektionen, `npm run fab:hand` / `check:hand`, LCSC-Bestellliste, README-Abschnitt | `hand.circuit.tsx`, `lib/*.tsx`, `lib/placement.ts`, `scripts/fab.mjs`, `scripts/check.mjs`, `scripts/make-hand-bom.mjs`, `scripts/check-logo-area.mjs`, `docs/BOM-HAND.md`, `fab/hand/` | WP8 | erledigt |
 
 ## Schnittstellen-Vertrag (globale Netze)
 
@@ -38,4 +39,4 @@ Alle Sektionen sind React-Komponenten, die eine `<group>` zurückgeben und **nur
 | `NE_EN` | Modul-Pin 5 | WP1 | WP3 (Header) |
 | `NE_STATE0` / `NE_STATE1` | Modul-Pins 7 / 12 | WP1 | WP3 (Header) |
 
-Referenz-Präfixe: WP1 `U1` (Modul), `R1xx`, `C1xx` · WP2 `J1` (USB-C), `U2` (ESD), `U3` (LDO), `F1`, `R2xx`, `C2xx` · WP3 `U4` (CH340C), `JP1`/`JP2`, `J2` (Header), `R3xx`, `C3xx` · WP4 `H1–H4`.
+Referenz-Präfixe: WP1 `U1` (Modul), `R1xx`, `C1xx` · WP2 `J1` (USB-C), `U2` (ESD, nur JLC-Variante) bzw. `D201`/`D202`/`D203` (diskreter ESD, nur Hand-Variante), `U3` (LDO), `F1`, `R2xx`, `C2xx` · WP3 `U4` (CH340C), `JP1`/`JP2`, `J2` (Header), `R3xx`, `C3xx` · WP4 `H1–H4`.

@@ -21,3 +21,21 @@ Zwei lokale Hinweise (0,1 % Ausfallwahrscheinlichkeit) bei J1/R201/R202/F1 und i
 ## 3D-Modell NE2-T1M und `doNotPlace` (WP8)
 Ebyte liefert kein 3D-Modell (PcbLib ohne STEP, nicht bei LCSC/SamacSys). Das Modell in `assets/models/ne2-t1m/` ist mit CadQuery aus Datenblattmaßen und Produktfoto gebaut, im Footprint-Koordinatensystem (`modelOriginPosition` {0,0,0} ist nötig, sonst 0,38 mm Versatz). Die GLB braucht echte PBR-Materialien; reine Vertex-Farben verwirft der tscircuit-GLB-Export.
 `doNotPlace` unterdrückt in tscircuit das 3D-Modell. U1 und J2 haben es daher nicht mehr; `scripts/make-jlc-bom-cpl.mjs` schließt sie per Name aus (`HAND_SOLDERED`) und bricht ab, wenn einer der Namen nicht mehr existiert. Gerber unverändert (keine SMD-Pads, keine Paste an U1/J2, R6 geprüft).
+
+# Entscheidungen WP9 (Handbestückungs-Variante)
+
+## Variante per `variant`-Prop, eigene Boarddatei
+`lib/*.tsx` bekommen `variant?: "jlc" | "hand"` (Default `"jlc"`: unveränderte Teile/Footprints/Nummern). `hand.circuit.tsx` ruft die Sektionen mit `variant="hand"` und eigener Platzierung auf; `index.circuit.tsx` ist unverändert. Nachweis JLC unverändert: `index.circuit.tsx` neu gebaut, Netzliste (21 Netze), 27 Bauteile (Werte, LCSC, Footprint-Strings), PCB-Positionen/Rotationen identisch zum Stand vor WP9, JLC-BOM/CPL byte-identisch zu `fab/*.csv`. (Die Reihenfolge der Elemente im circuit.json schwankt, daher semantischer Vergleich.) `fab/` und die JLC-Bilder wurden nicht neu erzeugt.
+
+## Handlöt-Pads
+Der Footprinter kennt keine Handlöt-Option, aber freie Maße (`res_p2.25_pw1.5_ph1.6_w3.4_h1.6_cyw4.0_cyh2.2`): Raster 2,25 mm, Pad 1,5 x 1,6 mm, Lücke 0,75 mm, Courtyard 4,0 x 2,2 mm (Standard 0805: 1,825 / 1,025 x 1,4). Folge: tscircuit warnt "footprint does not match supplier footprint ... (copper IoU 0.72/0.77)" für alle R/C: erwartet und akzeptiert. D201/D202 haben einen eigenen SOD-323-Footprint (Pads 1,2 x 0,9 mm statt der 0,845 x 0,42 mm des EasyEDA-Footprints, gleiche Innenkante); der EasyEDA-Footprint von D203 (SOD-123FL, Pads 1,2 x 1,2 mm) bleibt.
+
+## ESD diskret und Polung D203
+SMF5.0A (C19077497) laut EasyEDA-Pinout: Pin 1 = K, Pin 2 = A (Netze: `connections` pin1 -> VBUS, pin2 -> GND, geprüft in der Netzliste: `NET VBUS: D203 K`). Der Siebdruck-Strich des Footprints liegt auf der Kathoden-Seite. Der "+/-"-Text im SVG-Bild stammt aus der Fabrication-Ebene des EasyEDA-Footprints und ist nicht im Gerber. H5VSD3B ist bidirektional; die Pinreihenfolge von D201 und C203 ist in der Hand-Variante vertauscht (elektrisch gleich), damit `tsci check placement` keine "suboptimal orientation"-Hinweise meldet (180-Grad-Drehung würde die Bauteilnamen auf den Kopf stellen). D201-D203 sind Chips (EasyEDA-Footprints ohne Referenztext): Bezeichner stehen als `silkscreentext` in `hand.circuit.tsx`, ebenso für U1, U3, U4, J1. Schaltplan: `schPinArrangement` (K oben/A unten) statt Rotation (bei `<chip>` wirkungslos).
+
+## Akzeptierte Hinweise Hand-Variante
+- `pin_specification`: wie JLC (JP1/JP2, J1 ohne requires_power) plus D201-D203 (passive 2-Pin-Bauteile ohne Versorgungspins); `npm run check:hand` erlaubt genau diese.
+- `routing-difficulty`: vollständiges Routing, größte Region 6 % Ausfallwahrscheinlichkeit (winzig, 0,1 x 0,4 mm am Modulrand), danach 3,6 % an den USB-C-Pads (J1 mit 0,5 mm Pitch ist inhärent eng); keine Shorts, kein pcb-style-Befund.
+- Via-Via-Abstände: Das Autorouting ist deterministisch bei gleicher Eingabe, reagiert aber stark auf 0,1-0,5 mm Platzierungsänderungen (mehrere Varianten lieferten 0,100-0,121 mm Via-Via-Abstand und wurden verworfen). Endstand: minimaler Kupferabstand 0,178 mm (Limit 0,15 mm); nach Platzierungsänderungen `npm run fab:hand` neu laufen lassen und den Clearance-Check beachten.
+- Bottom-Logo: `scripts/check-logo-area.mjs` prüft, dass im Logo-Feld (14,2/10,0 +-5,1 mm) kein Bottom-Kupfer außer der GND-Fläche und oben keine Pads liegen: bestanden, das Logo bleibt an der gleichen Stelle.
+- Plattierte Slots: weiterhin 18 (12 Modul-Signalpads, 2 Schirmlaschen, 4 USB-C), `fix-drill-slots` unverändert.

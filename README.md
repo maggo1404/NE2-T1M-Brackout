@@ -77,9 +77,38 @@ npm run fab     # führt zusätzlich `tsci check placement` aus und bricht bei C
 
 Nach dem Build (`dist/index/circuit.json`) zusätzlich: `npx tsci check shorts|pcb-style|routing-difficulty dist/index/circuit.json`. Verbleibende, bewusst akzeptierte Hinweise stehen in `docs/DECISIONS.md`. Der Schaltplan (`docs/img/schematic.png`) ist in die Abschnitte "USB & Power", "USB-UART", "NE2-T1M Module" und "Header & Jumpers" gegliedert.
 
+## Handbestückungs-Variante
+
+Zusätzlich zur JLC-PCBA-Variante (`index.circuit.tsx`) gibt es eine Platine zum **Selberlöten** (`hand.circuit.tsx`). Gleiche Abmessungen (40 x 55 mm), gleiche Modul-Position (U1), Montagelöcher, Header J2 und Lötjumper JP1/JP2 (ab Werk offen), gleiches Logo. Die JLC-Variante und ihre Fertigungsdaten in `fab/` bleiben unverändert.
+
+| Bestückt (USB-Seite) | RJ45-Seite |
+|---|---|
+| ![3D Handbestückung, USB-Seite](docs/img/hand-3d-usb.png) | ![3D Handbestückung, RJ45-Seite](docs/img/hand-3d-front.png) |
+
+Unterschiede zur JLC-Variante:
+
+- **Alle Widerstände/Kondensatoren in 0805** mit Handlöt-Pads (Raster 2,25 mm, Pad 1,5 x 1,6 mm statt 1,825 mm / 1,025 x 1,4 mm; tscircuits Footprinter hat keine Handlöt-Option, die Maße kommen aus `lib/placement.ts`). Lagen sind ca. 1 mm auseinander, Bauteilnamen stehen lesbar neben jedem Teil.
+- **ESD diskret statt SRV05-4 (U2 entfällt):** D201/D202 = 2x H5VSD3B (C20615806, SOD-323, bidirektional) von USB_DP bzw. USB_DM nach GND, D203 = SMF5.0A (C19077497, SOD-123FL, **unidirektional**) mit **Kathode (Strich im Siebdruck) an VBUS**, Anode an GND. Alle drei sitzen direkt vor den USB-C-Pads.
+- Neue Platzierung (0805 braucht mehr Platz): Pull-ups/LED-Widerstände in einer Reihe unter dem Modul und in einem Streifen rechts neben dem Modul, LDO-Block rechts unten.
+- Titel auf der Unterseite: "NE2-T1M Breakout V0.1 HAND".
+
+**Bestellen:** [`docs/BOM-HAND.md`](docs/BOM-HAND.md) (Tabelle) bzw. `fab/hand/NE2-T1M-Breakout-HAND-order-LCSC.csv` (alle Teile bei LCSC, inkl. USB-C, CH340C, AMS1117 und Stiftleiste J2; U1 = Ebyte NE2-T1M, nicht bei LCSC). Gerber: `fab/hand/NE2-T1M-Breakout-HAND-gerbers.zip` (ohne SMT-Bestückung bestellen, keine CPL-Datei).
+
+**Löt-Reihenfolge (niedrige Teile zuerst):**
+
+1. Passive R/C (0805) und PTC F1, dann die SOD-Dioden D201-D203 (D203 gepolt: Strich zu VBUS)
+2. U3 (SOT-223), dann U4 (SOP-16, Pin 1 = Punkt im Siebdruck unten links)
+3. USB-C J1 (siehe unten)
+4. Zuletzt die bedrahteten Teile: Stiftleiste J2 (1x10, Pin 1 = "5V OUT" oben) und das Modul U1
+5. JP1/JP2 nur mit einem Lötzinn-Tropfen brücken, wenn der USB-UART genutzt werden soll
+
+**Der USB-C-Anschluss J1 ist das schwierigste Teil** (16 SMD-Pads mit 0,5 mm Raster plus 4 Schirmbeine). Mit viel Flussmittel und Drag-Soldering arbeiten (Spitze mit wenig Lot über die Pads ziehen, Brücken mit Entlötlitze entfernen); die vier Schirmbeine (THT) zuletzt verlöten. Danach unter Lupe/Mikroskop auf Brücken prüfen und VBUS, GND, CC1/CC2 sowie D+/D- durchmessen.
+
+Bauen/Prüfen: `npm run build:hand`, `npm run check:hand` (Skill-Prüfkette), `npm run fab:hand` (Pin-1-Check U3/U4, Clearance-Check >= 0,15 mm, Logo-Bereichs-Check `scripts/check-logo-area.mjs`, Gerber mit 18 plattierten Slots, Logo, Bestellliste, `docs/img/hand-pcb.png`, `docs/img/hand-3d-*.png`). Akzeptierte Hinweise stehen in `docs/DECISIONS.md`.
+
 ## Weitere Dokumentation
 
-`docs/SPEC.md` (Spezifikation), `docs/BOM.md` (Stückliste, Layout, CPL-Hinweise), `docs/WORKPACKAGES.md`, `docs/DECISIONS.md`, `docs/wp2-notes.md`, `docs/wp3-notes.md`.
+`docs/SPEC.md` (Spezifikation), `docs/BOM.md` (Stückliste, Layout, CPL-Hinweise), `docs/BOM-HAND.md` (Bestellliste Handbestückung), `docs/WORKPACKAGES.md`, `docs/DECISIONS.md`, `docs/wp2-notes.md`, `docs/wp3-notes.md`.
 
 ## Vor der Fertigung prüfen
 

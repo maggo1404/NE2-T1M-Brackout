@@ -7,7 +7,10 @@
     "build": "tsci build index.circuit.tsx",
     "export": "tsci export index.circuit.tsx",
     "fab": "node scripts/fab.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "fab:hand": "node scripts/fab.mjs hand",
+    "check:hand": "node scripts/check.mjs hand",
+    "build:hand": "tsci build hand.circuit.tsx"
   },
   "devDependencies": {
     "@tscircuit/cli": "^0.1.2493",

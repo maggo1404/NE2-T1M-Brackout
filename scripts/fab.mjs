@@ -1,4 +1,4 @@
-// `npm run fab`: build ONCE, then export everything from that single circuit.json.
+// `npm run fab` (JLC-PCBA variant) / `npm run fab:hand` (hand-assembly variant, `node scripts/fab.mjs hand`): build ONCE, then export everything from that single circuit.json.
 //  0. tsci check placement (fails on courtyard collisions)
 //  1. tsci build           -> dist/index/circuit.json  (fails on any build error)
 //  2. verify-ic-orientation (pin 1 / counter-clockwise order of U2, U3, U4)
@@ -15,6 +15,38 @@ const sh = (cmd, args) => {
 }
 const tsci = (...a) => sh("npx", ["tsci", ...a])
 const node = (...a) => sh("node", a)
+
+const HAND = process.argv[2] === "hand"
+if (HAND) {
+  // Hand variant: hand.circuit.tsx -> fab/hand/ (gerbers + LCSC order list + docs/BOM-HAND.md), docs/img/hand-*.png. No CPL.
+  const SRC = "dist/hand/circuit.json"
+  const TMP = "built-hand.circuit.json"
+  const ZIP = "fab/hand/NE2-T1M-Breakout-HAND-gerbers.zip"
+  try {
+    tsci("check", "placement", "hand.circuit.tsx")
+    tsci("build", "hand.circuit.tsx")
+    node("scripts/verify-ic-orientation.mjs", SRC, "U3:4,U4:16") // no U2 in the hand variant (discrete ESD D201-D203)
+    node("scripts/check-clearance.mjs", SRC)
+    node("scripts/check-logo-area.mjs", SRC) // bottom logo sits on the GND pour: no bottom copper of other nets in its box
+    fs.copyFileSync(SRC, TMP)
+    fs.mkdirSync("fab/hand", { recursive: true })
+    tsci("export", TMP, "-f", "gerbers", "-o", ZIP)
+    node("scripts/fix-drill-slots.mjs", ZIP, "18")
+    node("scripts/logo/apply-logo.mjs", ZIP, "assets/logo-silk.json")
+    node("scripts/make-hand-bom.mjs", SRC)
+    tsci("export", TMP, "-f", "pcb-svg", "-o", "docs/img/hand-pcb.svg")
+    node("scripts/logo/overlay-preview.mjs", "docs/img/hand-pcb.svg", "assets/logo-silk.json")
+    tsci("export", TMP, "-f", "schematic-svg", "-o", "docs/img/hand-schematic.svg")
+    node("scripts/svg2png.mjs", "docs/img/hand-schematic.svg", "docs/img/hand-schematic.png", "2400")
+    node("scripts/svg2png.mjs", "docs/img/hand-pcb.svg", "docs/img/hand-pcb.png", "1800")
+    tsci("export", TMP, "-f", "glb", "-o", "dist/hand-board.glb")
+    for (const v of ["usb", "front", "bottom"]) node("scripts/render-3d.cjs", "dist/hand-board.glb", `docs/img/hand-3d-${v}.png`, v)
+  } finally {
+    fs.rmSync(TMP, { force: true })
+  }
+  console.log("\nfab (hand): OK")
+  process.exit(0)
+}
 
 const SRC = "dist/index/circuit.json"
 const TMP = "built.circuit.json" // tsci export wants a *.circuit.json file name

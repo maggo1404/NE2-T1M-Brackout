@@ -1,7 +1,11 @@
-import { pl, sp, type SectionProps } from "./placement"
+import { pl, sp, handRes, handCap, type SectionProps } from "./placement"
 // WP3: CH340C USB-UART, UART solder jumpers JP1/JP2, breakout header J2.
 // Global nets only: V5 V3V3 GND USB_DP USB_DM NE_RXD NE_TXD NE_RST NE_RELOAD NE_EN NE_STATE0 NE_STATE1
-export const UartSection = ({ placement }: SectionProps) => (
+export const UartSection = ({ placement, variant = "jlc" }: SectionProps) => {
+  const hand = variant === "hand"
+  const cap100n = { capacitance: "100nF", footprint: hand ? handCap : "0603", supplierPartNumbers: { jlcpcb: [hand ? "C49678" : "C14663"] } }
+  const res1k = { resistance: "1k", footprint: hand ? handRes : "0603", supplierPartNumbers: { jlcpcb: [hand ? "C17513" : "C21190"] } }
+  return (
   <group name="UartSection" pcbX={0} pcbY={0} schX={0} schY={0}>
     {/* CH340C, SOP-16: footprint fetched from EasyEDA (jlcpcb:C84681); tscircuit converts to y-up, so
         pin 1 is bottom-left and pins run counter-clockwise (checked by scripts/verify-ic-orientation.mjs). */}
@@ -48,16 +52,12 @@ export const UartSection = ({ placement }: SectionProps) => (
     {/* Decoupling, one per supply pin (V3 tied to VCC at 3.3 V operation) */}
     <capacitor
       name="C301" {...sp("USB-UART", { x: -12.5, y: 10.5, rot: 270 })} {...pl(placement, "C301", { x: -6.5, y: -5.5 })}
-      capacitance="100nF"
-      footprint="0603"
-      supplierPartNumbers={{ jlcpcb: ["C14663"] }}
+      {...cap100n}
       connections={{ pin1: "net.V3V3", pin2: "net.GND" }}
     />
     <capacitor
       name="C302" {...sp("USB-UART", { x: -11.5, y: 10.5, rot: 270 })} {...pl(placement, "C302", { x: 1.5, y: 5.5, rot: 90 })}
-      capacitance="100nF"
-      footprint="0603"
-      supplierPartNumbers={{ jlcpcb: ["C14663"] }}
+      {...cap100n}
       connections={{ pin1: "net.V3V3", pin2: "net.GND" }}
     />
 
@@ -67,9 +67,7 @@ export const UartSection = ({ placement }: SectionProps) => (
         RX path: NE_TXD (module pin 9) -> JP2 -> CH_RXD -> CH340C RXD */}
     <resistor
       name="R301" {...sp("USB-UART", { x: -12.5, y: 6.5 })} {...pl(placement, "R301", { x: -4.5, y: 6, rot: 90 })}
-      resistance="1k"
-      footprint="0603"
-      supplierPartNumbers={{ jlcpcb: ["C21190"] }}
+      {...res1k}
       connections={{ pin1: ".U4 > .pin2", pin2: "net.CH_TXD_R" }}
     />
     <solderjumper name="JP1" {...sp("Header & Jumpers", { x: -6, y: -2, rot: 180 })} {...pl(placement, "JP1", { x: -6, y: 10 })} pinCount={2} footprint="solderjumper2_p1.6_pw1.0_ph1.5" doNotPlace
@@ -110,4 +108,5 @@ export const UartSection = ({ placement }: SectionProps) => (
       }}
     />
   </group>
-)
+  )
+}

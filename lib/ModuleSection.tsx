@@ -1,12 +1,25 @@
 import { NE2T1M } from "./NE2T1M"
-import { pl, sp, type SectionProps } from "./placement"
+import { pl, sp, handRes, handCap, type SectionProps } from "./placement"
 
-const R10K = { resistance: "10k", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C25804"] } } // basic
-const R200 = { resistance: "200", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C8218"] } } // basic
-const C100N = { capacitance: "100nF", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C14663"] } } // basic
-const C22U = { capacitance: "22uF", footprint: "0805", supplierPartNumbers: { jlcpcb: ["C45783"] } } // basic
+// JLC variant: 0603 (+0805 for the big caps), JLC basic parts. Hand variant: everything 0805 with hand-solder pads.
+const PARTS = {
+  jlc: {
+    R10K: { resistance: "10k", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C25804"] } }, // basic
+    R200: { resistance: "200", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C8218"] } }, // basic
+    C100N: { capacitance: "100nF", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C14663"] } }, // basic
+    C22U: { capacitance: "22uF", footprint: "0805", supplierPartNumbers: { jlcpcb: ["C45783"] } }, // basic
+  },
+  hand: {
+    R10K: { resistance: "10k", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17414"] } }, // 0805, basic
+    R200: { resistance: "200", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17540"] } }, // 0805, basic
+    C100N: { capacitance: "100nF", footprint: handCap, supplierPartNumbers: { jlcpcb: ["C49678"] } }, // 0805, basic
+    C22U: { capacitance: "22uF", footprint: handCap, supplierPartNumbers: { jlcpcb: ["C45783"] } }, // 0805, basic
+  },
+}
 
-export const ModuleSection = ({ placement }: SectionProps) => (
+export const ModuleSection = ({ placement, variant = "jlc" }: SectionProps) => {
+  const { R10K, R200, C100N, C22U } = PARTS[variant]
+  return (
   <group name="ModuleSection" pcbX={0} pcbY={0} schX={0} schY={0}>
     <NE2T1M name="U1" {...sp("NE2-T1M Module", { x: 14.5, y: -5 })} {...pl(placement, "U1", { x: 0, y: 0 })} />
 
@@ -40,4 +53,5 @@ export const ModuleSection = ({ placement }: SectionProps) => (
     <trace from="U1.GND" to="net.GND" />
     <trace from="U1.SHIELD" to="net.GND" />
   </group>
-)
+  )
+}

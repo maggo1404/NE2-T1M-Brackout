@@ -1,7 +1,7 @@
 // Asserts that the pad numbering of the dual-row ICs (U2 SOT-23-6, U3 SOT-223, U4 SOP-16) runs COUNTER-CLOCKWISE
 // seen from the top (tscircuit is y-up). A mirrored land pattern (EasyEDA y-down coordinates pasted into a y-up
 // tool, see reviews R2/R3 finding "U4 mirrored") gives a clockwise order = negative signed area.
-// Usage: node scripts/verify-ic-orientation.mjs [dist/index/circuit.json]
+// Usage: node scripts/verify-ic-orientation.mjs [dist/index/circuit.json] [U2:6,U3:4,U4:16]   (2nd arg: ref:padcount list; hand variant: U3:4,U4:16)
 import fs from "node:fs"
 
 const file = process.argv[2] ?? "dist/index/circuit.json"
@@ -15,7 +15,7 @@ const centre = (p) => {
   const xs = p.points.map((q) => q.x), ys = p.points.map((q) => q.y)
   return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]
 }
-const EXPECT = { U2: 6, U3: 4, U4: 16 } // component -> number of pads
+const EXPECT = Object.fromEntries((process.argv[3] ?? "U2:6,U3:4,U4:16").split(",").map((t) => t.split(":")).map(([n, c]) => [n, Number(c)])) // component -> number of pads
 let bad = 0
 for (const [name, n] of Object.entries(EXPECT)) {
   const pts = new Map()
