@@ -39,3 +39,9 @@ SMF5.0A (C19077497) laut EasyEDA-Pinout: Pin 1 = K, Pin 2 = A (Netze: `connectio
 - Via-Via-Abstände: Das Autorouting ist deterministisch bei gleicher Eingabe, reagiert aber stark auf 0,1-0,5 mm Platzierungsänderungen (mehrere Varianten lieferten 0,100-0,121 mm Via-Via-Abstand und wurden verworfen). Endstand: minimaler Kupferabstand 0,178 mm (Limit 0,15 mm); nach Platzierungsänderungen `npm run fab:hand` neu laufen lassen und den Clearance-Check beachten.
 - Bottom-Logo: `scripts/check-logo-area.mjs` prüft, dass im Logo-Feld (14,2/10,0 +-5,1 mm) kein Bottom-Kupfer außer der GND-Fläche und oben keine Pads liegen: bestanden, das Logo bleibt an der gleichen Stelle.
 - Plattierte Slots: weiterhin 18 (12 Modul-Signalpads, 2 Schirmlaschen, 4 USB-C), `fix-drill-slots` unverändert.
+
+## Siebdruck Hand-Variante (WP10, aus R7)
+
+- Referenztexte der 0805-Teile: Der Footprinter setzt den Text 1,7 mm über das Teil; bei 3,0-3,2 mm Zeilenabstand wird er von der Kontur der Nachbarzeile geschnitten. Die Hand-Variante blendet diese Texte aus (`handNoRef` in `lib/placement.ts`, nur `hand`-Zweig, JLC unverändert) und setzt eigene 0,8-mm-Texte in `hand.circuit.tsx`. Positionen wurden gegen Konturen, Pads, Vias und andere Texte des Builds geprüft; R201/R202 wurden dafür 0,2 mm nach unten gerückt.
+- `scripts/fix-drill-slots.mjs ... --strip-fab` entfernt `F_Fab.gbr` nur im Hand-Zip; der JLC-Aufruf ist unverändert.
+- LCSC-CSV: Quantity = Bestellmenge inkl. Reserve (+10 %, mindestens +2 für R/C/PTC/Dioden), Spalten Needed/Spare getrennt; U1 nur in `docs/BOM-HAND.md`.

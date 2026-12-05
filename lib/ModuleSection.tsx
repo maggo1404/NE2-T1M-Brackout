@@ -1,5 +1,5 @@
 import { NE2T1M } from "./NE2T1M"
-import { pl, sp, handRes, handCap, type SectionProps } from "./placement"
+import { pl, sp, handNoRef, handRes, handCap, type SectionProps } from "./placement"
 
 // JLC variant: 0603 (+0805 for the big caps), JLC basic parts. Hand variant: everything 0805 with hand-solder pads.
 const PARTS = {
@@ -10,10 +10,10 @@ const PARTS = {
     C22U: { capacitance: "22uF", footprint: "0805", supplierPartNumbers: { jlcpcb: ["C45783"] } }, // basic
   },
   hand: {
-    R10K: { resistance: "10k", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17414"] } }, // 0805, basic
-    R200: { resistance: "200", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17540"] } }, // 0805, basic
-    C100N: { capacitance: "100nF", footprint: handCap, supplierPartNumbers: { jlcpcb: ["C49678"] } }, // 0805, basic
-    C22U: { capacitance: "22uF", footprint: handCap, supplierPartNumbers: { jlcpcb: ["C45783"] } }, // 0805, basic
+    R10K: { resistance: "10k", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17414"] }, ...handNoRef }, // 0805, basic
+    R200: { resistance: "200", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17540"] }, ...handNoRef }, // 0805, basic
+    C100N: { capacitance: "100nF", footprint: handCap, supplierPartNumbers: { jlcpcb: ["C49678"] }, ...handNoRef }, // 0805, basic
+    C22U: { capacitance: "22uF", footprint: handCap, supplierPartNumbers: { jlcpcb: ["C45783"] }, ...handNoRef }, // 0805, basic
   },
 }
 

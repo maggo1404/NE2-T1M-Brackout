@@ -31,7 +31,7 @@ if (HAND) {
     fs.copyFileSync(SRC, TMP)
     fs.mkdirSync("fab/hand", { recursive: true })
     tsci("export", TMP, "-f", "gerbers", "-o", ZIP)
-    node("scripts/fix-drill-slots.mjs", ZIP, "18")
+    node("scripts/fix-drill-slots.mjs", ZIP, "18", "--strip-fab") // hand: also drop F_Fab.gbr (not a fab file)
     node("scripts/logo/apply-logo.mjs", ZIP, "assets/logo-silk.json")
     node("scripts/make-hand-bom.mjs", SRC)
     tsci("export", TMP, "-f", "pcb-svg", "-o", "docs/img/hand-pcb.svg")

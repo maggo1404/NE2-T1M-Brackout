@@ -5,12 +5,16 @@
 //  2. Remove tscircuit's own bom.csv / pick_and_place.csv from the zip (the JLC-format
 //     BOM/CPL in fab/ come from scripts/make-jlc-bom-cpl.mjs and are the authoritative ones).
 //
-// usage: node scripts/fix-drill-slots.mjs fab/NE2-T1M-Breakout-gerbers.zip [expectedPlatedSlots=18]
+//  3. Optional 3rd argument `--strip-fab` (hand variant only): also remove F_Fab.gbr (EasyEDA fab layer of D203, not a manufacturing file).
+//     Without the flag the JLC zip is processed exactly as before.
+//
+// usage: node scripts/fix-drill-slots.mjs fab/NE2-T1M-Breakout-gerbers.zip [expectedPlatedSlots=18] [--strip-fab]
 import fs from "node:fs"
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate"
 
 const zipPath = process.argv[2] ?? "fab/NE2-T1M-Breakout-gerbers.zip"
-const expected = Number(process.argv[3] ?? 18)
+const expected = Number(process.argv[3]?.startsWith("--") ? 18 : (process.argv[3] ?? 18))
+const stripFab = process.argv.includes("--strip-fab")
 const files = unzipSync(new Uint8Array(fs.readFileSync(zipPath)))
 
 const num = (s) => String(Number(s)) // 0.9300 -> "0.93", -5.1250 -> "-5.125"
@@ -18,6 +22,7 @@ let platedSlots = 0, npthSlots = 0
 const out = {}
 for (const [name, data] of Object.entries(files)) {
   if (/(^|\/)(bom|pick_and_place)\.csv$/i.test(name)) { console.log(`fix-drill-slots: removed ${name}`); continue }
+  if (stripFab && /(^|\/)F_Fab\.gbr$/i.test(name)) { console.log(`fix-drill-slots: removed ${name}`); continue }
   if (!/\.drl$/i.test(name)) { out[name] = data; continue }
   const lines = strFromU8(data).split(/\r?\n/)
   const res = []

@@ -1,4 +1,4 @@
-import { pl, sp, handRes, handCap, type SectionProps } from "./placement"
+import { pl, sp, handNoRef, handRes, handCap, type SectionProps } from "./placement"
 // WP2: USB-C input, PTC, ESD protection and 3.3 V LDO.
 // Global nets exposed: VBUS, V5, V3V3, GND, USB_DP, USB_DM.
 // Hand-solder SOD-323 land pattern for D201/D202 (the EasyEDA pads of C20615806 are only 0.42 mm wide): same inner pad
@@ -15,11 +15,11 @@ const SodHand = (
 
 export const UsbPowerSection = ({ placement, variant = "jlc" }: SectionProps) => {
   const hand = variant === "hand"
-  const r5k1 = { resistance: "5.1k", footprint: hand ? handRes : "0603", supplierPartNumbers: { jlcpcb: [hand ? "C27834" : "C23186"] } }
-  const c100n = { capacitance: "100nF", footprint: hand ? handCap : "0603", supplierPartNumbers: { jlcpcb: [hand ? "C49678" : "C14663"] } }
-  const ptc = { resistance: "0", footprint: hand ? handRes : "0805", supplierPartNumbers: { jlcpcb: ["C269104"] } }
-  const c10u = { capacitance: "10uF", footprint: hand ? handCap : "0805", supplierPartNumbers: { jlcpcb: ["C15850"] } }
-  const c22u = { capacitance: "22uF", footprint: hand ? handCap : "0805", supplierPartNumbers: { jlcpcb: ["C45783"] } }
+  const r5k1 = { resistance: "5.1k", footprint: hand ? handRes : "0603", supplierPartNumbers: { jlcpcb: [hand ? "C27834" : "C23186"] }, ...(hand ? handNoRef : {}) }
+  const c100n = { capacitance: "100nF", footprint: hand ? handCap : "0603", supplierPartNumbers: { jlcpcb: [hand ? "C49678" : "C14663"] }, ...(hand ? handNoRef : {}) }
+  const ptc = { resistance: "0", footprint: hand ? handRes : "0805", supplierPartNumbers: { jlcpcb: ["C269104"] }, ...(hand ? handNoRef : {}) }
+  const c10u = { capacitance: "10uF", footprint: hand ? handCap : "0805", supplierPartNumbers: { jlcpcb: ["C15850"] }, ...(hand ? handNoRef : {}) }
+  const c22u = { capacitance: "22uF", footprint: hand ? handCap : "0805", supplierPartNumbers: { jlcpcb: ["C45783"] }, ...(hand ? handNoRef : {}) }
   return (
   <group name="UsbPowerSection" pcbX={0} pcbY={0} schX={0} schY={0}>
     {/* J1: USB-C 16-pin receptacle, USB 2.0 only (C165948 TYPE-C-31-M-12) */}

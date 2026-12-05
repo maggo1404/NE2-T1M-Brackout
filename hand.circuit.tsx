@@ -31,8 +31,8 @@ const placement: Placement = {
   C202: { x: 11.4, y: -7.4, rot: 0 },
   // USB: R201/R202, D203/F1 and D201/D202 in three rows above J1 (centre region x 0.3 .. 9.7)
   J1: { x: 4, y: J1_Y, rot: 0 },
-  R201: { x: 2.0, y: -10.5, rot: 0 },
-  R202: { x: 7.0, y: -10.5, rot: 0 },
+  R201: { x: 2.0, y: -10.7, rot: 0 },
+  R202: { x: 7.0, y: -10.7, rot: 0 },
   D203: { x: 2.4, y: -13.5, rot: 0 },
   F1: { x: 7.6, y: -13.5, rot: 0 },
   D201: { x: 2.0, y: -16.9, rot: 0 },
@@ -51,6 +51,19 @@ const placement: Placement = {
   // header on the left edge, pin 1 (5V) at the top
   J2: { x: -15.2, y: 2, rot: 270 },
 }
+
+const BELOW = ["R301", "C302"] // label below the part (nothing but board edge / outline-free space there)
+const labelled = ["R105", "R101", "R102", "C103", "C204", "R106", "R103", "C102", "C101", "R104", "C202", "R201", "R202", "F1", "C201", "C203", "C301", "C302", "R301"]
+// explicit label positions where a via or a neighbouring outline sits at the default spot (checked against vias/pads/outlines of the build)
+const LABEL_AT: Record<string, [number, number]> = {
+  F1: [10.4, -13.5], // directly right of the F1 pads
+  R201: [1.0, -9.05],
+  R106: [12.7, -2.6],
+  C102: [10.8, 0.6],
+}
+const refLabels: Record<string, [number, number]> = Object.fromEntries(
+  labelled.map((n) => [n, LABEL_AT[n] ?? ([placement[n].x, placement[n].y + (BELOW.includes(n) ? -1.6 : n.startsWith("R20") ? 1.65 : 1.6)] as [number, number])]),
+)
 
 const holes: Array<[string, number, number]> = [
   ["H1", -16.5, 24],
@@ -114,7 +127,7 @@ export default () => (
     {/* Logo as in the JLC variant (scripts/logo/apply-logo.mjs, centre 14.2/10.0 mm). Title + version on the BOTTOM silk, marked HAND. */}
     <silkscreentext text="NE2-T1M Breakout" layer="bottom" pcbX={14.1} pcbY={2.6} fontSize="0.85mm" />
     <silkscreentext text="V0.1 HAND" layer="bottom" pcbX={14.1} pcbY={1.1} fontSize="0.85mm" />
-    <silkscreentext text="USB" pcbX={11.8} pcbY={-25.6} fontSize="1.2mm" />
+    <silkscreentext text="USB" pcbX={10.9} pcbY={-25.6} fontSize="1.2mm" />
     {/* J2 pin labels, 1.0 mm, right of the pins (pin 1 = 5 V OUTPUT only).
         The gerber exporter does not honour anchorAlignment the way the SVG does (it mirrors left/right), so all labels use the
         default "center" anchor (identical in SVG and gerber) with pcbX = text left edge (-13.95) + half the measured text width. */}
@@ -133,12 +146,20 @@ export default () => (
     <silkscreentext text="U3" pcbX={14.3} pcbY={-12.4} fontSize="1mm" />
     <silkscreentext text="U4" pcbX={-6.7} pcbY={-17.2} fontSize="1mm" />
     <silkscreentext text="J1" pcbX={4} pcbY={-23.6} fontSize="1mm" />
-    <silkscreentext text="D201" pcbX={0.3} pcbY={-15.75} fontSize="0.8mm" />
-    <silkscreentext text="D202" pcbX={8.3} pcbY={-15.75} fontSize="0.8mm" />
-    <silkscreentext text="D203" pcbX={2.4} pcbY={-14.7} fontSize="0.8mm" />
-    {/* jumper legend above JP1 (3 lines, 1.0 mm) */}
-    <silkscreentext text="JP1 TX / JP2 RX" pcbX={-15.5} pcbY={-10.5} fontSize="0.9mm" />
-    <silkscreentext text="bridge = USB" pcbX={-15.5} pcbY={-11.5} fontSize="0.9mm" />
-    <silkscreentext text="open = ext. MCU" pcbX={-15.5} pcbY={-12.5} fontSize="0.9mm" />
+    <silkscreentext text="D201" pcbX={0.3} pcbY={-15.55} fontSize="0.8mm" />
+    <silkscreentext text="D202" pcbX={4.6} pcbY={-15.55} fontSize="0.8mm" />
+    <silkscreentext text="D203" pcbX={2.5} pcbY={-14.85} fontSize="0.8mm" />
+    {/* JP1/JP2 labels: left of their own pads (pads x -15.5..-12.9) */}
+    <silkscreentext text="JP1" pcbX={-17.5} pcbY={-15.8} fontSize="0.8mm" />
+    <silkscreentext text="JP2" pcbX={-17.5} pcbY={-19.0} fontSize="0.8mm" />
+    {/* jumper legend: small, 1.0 mm below the J2 pin 10 ring / ST1 and 0.9 mm above the JP1 pads (3 lines, 0.75 mm) */}
+    <silkscreentext text="JP1 TX / JP2 RX" pcbX={-15.5} pcbY={-11.7} fontSize="0.75mm" />
+    <silkscreentext text="bridge = USB" pcbX={-15.5} pcbY={-12.5} fontSize="0.75mm" />
+    <silkscreentext text="open = ext. MCU" pcbX={-15.5} pcbY={-13.3} fontSize="0.75mm" />
+    {/* Reference texts of the 0805 parts (footprint texts are hidden, see handNoRef): 0.8 mm, centred 1.6 mm above (or below, where noted)
+        the part, i.e. in the middle of the 0.8 mm gap between the part's own outline (+1.2) and the outline of the row above (-1.2). */}
+    {Object.entries(refLabels).map(([n, [x, y]]) => (
+      <silkscreentext key={n} text={n} pcbX={x} pcbY={y} fontSize="0.8mm" />
+    ))}
   </board>
 )

@@ -18,6 +18,8 @@
 | WP8 | 3D-Modell NE2-T1M: Suche (Ebyte-PcbLib ohne STEP, nicht bei LCSC/SamacSys) -> eigenes CadQuery-Modell, `cadModel` an U1, U1/J2 ohne `doNotPlace` (BOM/CPL-Ausschluss per Name), 3D-Renderings in README | `assets/models/ne2-t1m/`, `lib/NE2T1M.tsx`, `scripts/render-3d.cjs` | WP7 | erledigt |
 | R6 | Regressions-Review WP7+WP8 (unabhängig) | `reviews/R6-regression.md` | WP8 | erledigt (Go) |
 | WP9 | Handbestückungs-Variante: eigene Platine `hand.circuit.tsx` (alle R/C 0805 mit Handlöt-Pads, ESD diskret D201-D203 statt U2), `variant`-Prop der Sektionen, `npm run fab:hand` / `check:hand`, LCSC-Bestellliste, README-Abschnitt | `hand.circuit.tsx`, `lib/*.tsx`, `lib/placement.ts`, `scripts/fab.mjs`, `scripts/check.mjs`, `scripts/make-hand-bom.mjs`, `scripts/check-logo-area.mjs`, `docs/BOM-HAND.md`, `fab/hand/` | WP8 | erledigt |
+| R7 | Review Handbestückungs-Variante (unabhängig) | `reviews/R7-hand.md` | WP9 | erledigt (bedingt Go) |
+| WP10 | Fixes aus R7 (Hand-Variante): D203-Polung/Diodentest und D+/D--Brückenhinweis im README, Siebdruck (Jumper-Legende, D202/F1/JP2, Referenztexte der 0805-Teile mit eigenen Labels statt Footprint-Text, `USB`), LCSC-CSV ohne U1 und mit Reserve-Spalten, `F_Fab.gbr` aus dem Hand-Zip, C45783-Ersatzhinweis | `hand.circuit.tsx`, `lib/placement.ts`, `lib/*Section.tsx`, `scripts/fix-drill-slots.mjs`, `scripts/fab.mjs`, `scripts/make-hand-bom.mjs`, `README.md`, `docs/BOM-HAND.md`, `fab/hand/` | R7 | erledigt |
 
 ## Schnittstellen-Vertrag (globale Netze)
 

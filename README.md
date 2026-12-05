@@ -87,16 +87,18 @@ Zusätzlich zur JLC-PCBA-Variante (`index.circuit.tsx`) gibt es eine Platine zum
 
 Unterschiede zur JLC-Variante:
 
-- **Alle Widerstände/Kondensatoren in 0805** mit Handlöt-Pads (Raster 2,25 mm, Pad 1,5 x 1,6 mm statt 1,825 mm / 1,025 x 1,4 mm; tscircuits Footprinter hat keine Handlöt-Option, die Maße kommen aus `lib/placement.ts`). Lagen sind ca. 1 mm auseinander, Bauteilnamen stehen lesbar neben jedem Teil.
+- **Alle Widerstände/Kondensatoren in 0805** mit Handlöt-Pads (Raster 2,25 mm, Pad 1,5 x 1,6 mm statt 1,825 mm / 1,025 x 1,4 mm; tscircuits Footprinter hat keine Handlöt-Option, die Maße kommen aus `lib/placement.ts`). Die Teile liegen ca. 1 mm auseinander. Die Bauteilnamen der 0805-Teile stehen 0,8 mm klein jeweils über dem Teil (R301/C302 darunter, F1 rechts neben den Pads, D202 über D202); wo Vias oder Nachbarkonturen im Weg sind, sind sie um wenige Zehntelmillimeter seitlich versetzt (R201, R106, C102, D201-D203). Es schneidet keine Teilekontur mehr einen Text; ein Via unter dem Text von J2 "RXD" ist bekannt und unkritisch.
 - **ESD diskret statt SRV05-4 (U2 entfällt):** D201/D202 = 2x H5VSD3B (C20615806, SOD-323, bidirektional) von USB_DP bzw. USB_DM nach GND, D203 = SMF5.0A (C19077497, SOD-123FL, **unidirektional**) mit **Kathode (Strich im Siebdruck) an VBUS**, Anode an GND. Alle drei sitzen direkt vor den USB-C-Pads.
 - Neue Platzierung (0805 braucht mehr Platz): Pull-ups/LED-Widerstände in einer Reihe unter dem Modul und in einem Streifen rechts neben dem Modul, LDO-Block rechts unten.
 - Titel auf der Unterseite: "NE2-T1M Breakout V0.1 HAND".
 
-**Bestellen:** [`docs/BOM-HAND.md`](docs/BOM-HAND.md) (Tabelle) bzw. `fab/hand/NE2-T1M-Breakout-HAND-order-LCSC.csv` (alle Teile bei LCSC, inkl. USB-C, CH340C, AMS1117 und Stiftleiste J2; U1 = Ebyte NE2-T1M, nicht bei LCSC). Gerber: `fab/hand/NE2-T1M-Breakout-HAND-gerbers.zip` (ohne SMT-Bestückung bestellen, keine CPL-Datei).
+**Bestellen:** [`docs/BOM-HAND.md`](docs/BOM-HAND.md) (Tabelle) bzw. `fab/hand/NE2-T1M-Breakout-HAND-order-LCSC.csv` (alle LCSC-Teile inkl. USB-C, CH340C, AMS1117 und Stiftleiste J2, Bestellmenge inklusive Reserve von Passiven/Dioden: +10 %, mindestens +2; U1 = Ebyte NE2-T1M steht nur in der Markdown-Tabelle, nicht in der CSV). Gerber: `fab/hand/NE2-T1M-Breakout-HAND-gerbers.zip` (ohne SMT-Bestückung bestellen, keine CPL-Datei).
 
 **Löt-Reihenfolge (niedrige Teile zuerst):**
 
-1. Passive R/C (0805) und PTC F1, dann die SOD-Dioden D201-D203 (D203 gepolt: Strich zu VBUS)
+1. Passive R/C (0805) und PTC F1, dann die SOD-Dioden D201-D203.
+   - **D203 (SMF5.0A) ist gepolt:** Strich auf dem Bauteil = **Kathode** = **VBUS-Seite** = Balken im Siebdruck (Pad auf der Seite des Balkens). Vor dem Löten den Strich am Bauteil prüfen. Nach dem Löten (ohne USB-Kabel) **Diodentest zwischen VBUS und GND**: Rotes Prüfkabel an GND, schwarzes an VBUS = Durchlassrichtung (ca. 0,4-0,7 V, richtig herum); umgekehrt (Rot an VBUS) muss "OL"/gesperrt anzeigen. Zeigt Rot an VBUS Durchlass bzw. Durchgang, ist D203 verkehrt herum (oder VBUS/GND hat einen Kurzschluss): nicht an USB anstecken, erst beheben.
+   - **D+/D- prüfen:** Die Pads von D201 (D+) und D202 (D-) liegen nur 0,52 mm auseinander. Nach dem Löten unter der Lupe auf Lötbrücken schauen und D+ gegen D- sowie beide gegen GND durchklingeln (kein Kurzschluss).
 2. U3 (SOT-223), dann U4 (SOP-16, Pin 1 = Punkt im Siebdruck unten links)
 3. USB-C J1 (siehe unten)
 4. Zuletzt die bedrahteten Teile: Stiftleiste J2 (1x10, Pin 1 = "5V OUT" oben) und das Modul U1

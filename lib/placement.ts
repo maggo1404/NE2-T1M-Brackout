@@ -13,6 +13,10 @@ const HAND = "p2.25_pw1.5_ph1.6_w3.4_h1.6_cyw4.0_cyh2.2"
 export const handRes = `res_${HAND}`
 export const handCap = `cap_${HAND}`
 
+// Hand variant: the footprinter puts the reference text 1.7 mm above/below the part, where the 3.0-3.2 mm row pitch squeezes it
+// between the outlines of the neighbouring rows. The hand board hides these texts and places its own (hand.circuit.tsx).
+export const handNoRef = { pcbStyle: { silkscreenTextVisibility: "hidden" as const } }
+
 export const pl = (placement: Placement | undefined, name: string, d: Place) => {
   const p = placement?.[name] ?? d
   return { pcbX: p.x, pcbY: p.y, pcbRotation: placement?.[name] ? (p.rot ?? 0) : (d.rot ?? 0) }
