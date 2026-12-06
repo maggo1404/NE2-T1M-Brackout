@@ -5,12 +5,14 @@ import { pl, sp, handNoRef, handRes, handCap, type SectionProps } from "./placem
 const PARTS = {
   jlc: {
     R10K: { resistance: "10k", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C25804"] } }, // basic
+    R1K: { resistance: "1k", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C21190"] } }, // basic
     R200: { resistance: "200", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C8218"] } }, // basic
     C100N: { capacitance: "100nF", footprint: "0603", supplierPartNumbers: { jlcpcb: ["C14663"] } }, // basic
     C22U: { capacitance: "22uF", footprint: "0805", supplierPartNumbers: { jlcpcb: ["C45783"] } }, // basic
   },
   hand: {
     R10K: { resistance: "10k", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17414"] }, ...handNoRef }, // 0805, basic
+    R1K: { resistance: "1k", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17513"] }, ...handNoRef }, // 0805, basic
     R200: { resistance: "200", footprint: handRes, supplierPartNumbers: { jlcpcb: ["C17540"] }, ...handNoRef }, // 0805, basic
     C100N: { capacitance: "100nF", footprint: handCap, supplierPartNumbers: { jlcpcb: ["C49678"] }, ...handNoRef }, // 0805, basic
     C22U: { capacitance: "22uF", footprint: handCap, supplierPartNumbers: { jlcpcb: ["C45783"] }, ...handNoRef }, // 0805, basic
@@ -18,16 +20,21 @@ const PARTS = {
 }
 
 export const ModuleSection = ({ placement, variant = "jlc" }: SectionProps) => {
-  const { R10K, R200, C100N, C22U } = PARTS[variant]
+  const { R10K, R1K, R200, C100N, C22U } = PARTS[variant]
   return (
   <group name="ModuleSection" pcbX={0} pcbY={0} schX={0} schY={0}>
-    <NE2T1M name="U1" {...sp("NE2-T1M Module", { x: 14.5, y: -5 })} {...pl(placement, "U1", { x: 0, y: 0 })} />
+    <NE2T1M name="U1" {...sp("NE2-T1M Module", { x: 15.2, y: -5 })} {...pl(placement, "U1", { x: 0, y: 0 })} />
 
     {/* Pull-ups (BOOT, RST, EN, RELOAD) */}
     <resistor name="R101" {...sp("NE2-T1M Module", { x: 13, y: -2.2, rot: 270 })} {...R10K} connections={{ pin1: "net.V3V3", pin2: "U1.BOOT" }} {...pl(placement, "R101", { x: -9, y: -18.5 })} />
     <resistor name="R102" {...sp("NE2-T1M Module", { x: 12, y: -2.2, rot: 270 })} {...R10K} connections={{ pin1: "net.V3V3", pin2: "U1.RST" }} {...pl(placement, "R102", { x: -6, y: -18.5 })} />
     <resistor name="R103" {...sp("NE2-T1M Module", { x: 10, y: -2.2, rot: 270 })} {...R10K} connections={{ pin1: "net.V3V3", pin2: "U1.EN" }} {...pl(placement, "R103", { x: -3, y: -18.5 })} />
     <resistor name="R104" {...sp("NE2-T1M Module", { x: 9, y: -2.2, rot: 270 })} {...R10K} connections={{ pin1: "net.V3V3", pin2: "U1.RELOAD" }} {...pl(placement, "R104", { x: 0, y: -18.5 })} />
+
+    {/* BOOT = GPIO0 is also the 50 MHz RMII reference clock input (from the PHY): R101 stays directly at module pin 3 (net NE_BOOT);
+        everything external (Q302 collector, J3 BOOT) hangs behind the 1k series resistor R107 (net NE_BOOT_EXT).
+        Pulling NE_BOOT_EXT to ~0.1 V (Q302 saturated) gives V(pin3) = 0.1 + 3.2*1k/11k = 0.39 V < VIL (0.25*VDD = 0.83 V). */}
+    <resistor name="R107" {...sp("NE2-T1M Module", { x: 12.3, y: -4.5, rot: 270 })} {...R1K} connections={{ pin1: "U1.BOOT", pin2: "net.NE_BOOT_EXT" }} {...pl(placement, "R107", { x: -9, y: -15.2 })} />
 
     {/* LED series resistors (active-low, anode via R to 3V3) */}
     <resistor name="R105" {...sp("NE2-T1M Module", { x: 8, y: -2.2, rot: 270 })} {...R200} connections={{ pin1: "net.V3V3", pin2: "U1.LED0_A" }} {...pl(placement, "R105", { x: 3, y: -18.5 })} />
@@ -44,6 +51,9 @@ export const ModuleSection = ({ placement, variant = "jlc" }: SectionProps) => {
     <trace from="U1.STATE0" to="net.NE_STATE0" />
     <trace from="U1.LED1_K" to="net.NE_STATE1" />
     <trace from="U1.STATE1" to="net.NE_STATE1" />
+    <trace from="U1.RXD0" to="net.NE_RXD0" />
+    <trace from="U1.TXD0" to="net.NE_TXD0" />
+    <trace from="U1.BOOT" to="net.NE_BOOT" />
     <trace from="U1.RXD" to="net.NE_RXD" />
     <trace from="U1.TXD" to="net.NE_TXD" />
     <trace from="U1.RST" to="net.NE_RST" />

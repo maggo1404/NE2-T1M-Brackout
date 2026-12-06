@@ -12,15 +12,17 @@ Variante `hand.circuit.tsx` (alle R/C in 0805 mit Handlöt-Pads, ESD diskret sta
 | F1 | 1 | 2 | **3** | PTC resettable fuse 500 mA hold, 6 V (SMD0805B050TF) | 0805 | [C269104](https://www.lcsc.com/product-detail/C269104.html) | JLC Extended |
 | J1 | 1 | 0 | **1** | USB-C receptacle 16P SMD, USB 2.0 (TYPE-C-31-M-12) | SMD 16P + 4 THT shield tabs | [C165948](https://www.lcsc.com/product-detail/C165948.html) | JLC Extended |
 | J2 | 1 | 0 | **1** | Pin header 1x10, 2.54 mm, straight | THT 1x10 P2.54 | [C57369](https://www.lcsc.com/product-detail/C57369.html) | JLC Extended |
-| R101, R102, R103, R104 | 4 | 2 | **6** | 10 kOhm 1 % | 0805 | [C17414](https://www.lcsc.com/product-detail/C17414.html) | JLC Basic |
+| J3 | 1 | 0 | **1** | Pin header 1x4, 2.54 mm, straight (J3 PROG) | THT 1x4 P2.54 | [C2691448](https://www.lcsc.com/product-detail/C2691448.html) | JLC Extended |
+| Q301, Q302 | 2 | 2 | **4** | MMBT3904 NPN transistor, SOT-23 (auto-reset) | SOT-23 | [C20526](https://www.lcsc.com/product-detail/C20526.html) | JLC Basic |
+| R101, R102, R103, R104, R302, R303 | 6 | 2 | **8** | 10 kOhm 1 % | 0805 | [C17414](https://www.lcsc.com/product-detail/C17414.html) | JLC Basic |
 | R105, R106 | 2 | 2 | **4** | 200 Ohm 1 % | 0805 | [C17540](https://www.lcsc.com/product-detail/C17540.html) | JLC Basic |
+| R107, R301 | 2 | 2 | **4** | 1 kOhm 1 % | 0805 | [C17513](https://www.lcsc.com/product-detail/C17513.html) | JLC Basic |
 | R201, R202 | 2 | 2 | **4** | 5.1 kOhm 1 % | 0805 | [C27834](https://www.lcsc.com/product-detail/C27834.html) | JLC Basic |
-| R301 | 1 | 2 | **3** | 1 kOhm 1 % | 0805 | [C17513](https://www.lcsc.com/product-detail/C17513.html) | JLC Basic |
 | U3 | 1 | 0 | **1** | AMS1117-3.3 LDO | SOT-223 | [C6186](https://www.lcsc.com/product-detail/C6186.html) | JLC Basic |
 | U4 | 1 | 0 | **1** | CH340C USB-UART | SOP-16 | [C84681](https://www.lcsc.com/product-detail/C84681.html) | JLC Extended |
 | U1 | 1 | 0 | 1 | Ebyte NE2-T1M UART-Ethernet module (THT, hand soldered) | THT module 18.5 x 32.5 mm | - | Ebyte, nicht LCSC (nur in dieser Datei, nicht in der CSV) |
 
-Summe: 27 Bauteile bestückt (26 bei LCSC + U1 von Ebyte). LCSC-Bestellung: 14 Positionen, 46 Stück inklusive Reserve (Reserve = Passive R/C/PTC und Dioden je +10 %, mindestens +2; ICs und Stecker ohne Reserve). JP1/JP2 sind Lötjumper (kein Bauteil), H1-H4 Montagelöcher.
+Summe: 33 Bauteile bestückt (32 bei LCSC + U1 von Ebyte). LCSC-Bestellung: 16 Positionen, 54 Stück inklusive Reserve (Reserve = Passive R/C/PTC, Dioden und Transistoren je +10 %, mindestens +2; ICs und Stecker ohne Reserve). JP1/JP2 sind 3-Pad-Lötjumper (kein Bauteil), H1-H4 Montagelöcher.
 
 ## Hinweise
 
@@ -29,4 +31,4 @@ Summe: 27 Bauteile bestückt (26 bei LCSC + U1 von Ebyte). LCSC-Bestellung: 14 P
 - Alle 0805-Pads sind Handlöt-Pads (Raster 2,25 mm, Pad 1,5 x 1,6 mm statt 1,825 mm / 1,025 x 1,4 mm). Die Footprint-Warnungen von tscircuit ("does not match supplier footprint") sind deshalb erwartet.
 - **C45783 (22 uF, Samsung CL21A226MAQNNNE, 25 V):** laut DigiKey als obsolet geführt, bei LCSC noch gut lieferbar (> 4 Mio. Stück, 2026-12-05). Falls nicht mehr lieferbar: gleichwertiger Ersatz 22 uF / 0805 / X5R / >= 10 V, z. B. [C98190](https://www.lcsc.com/product-detail/C98190.html) (Samsung CL21A226MOQNNNE, 16 V, > 700 000 Stück) oder [C29277](https://www.lcsc.com/product-detail/C29277.html) (10 V). Verwendet an C101 (VCC Modul) und C203 (3V3-LDO-Ausgang).
 - J1 (USB-C, 0,5 mm Pitch) ist das schwierigste Bauteil, siehe README "Handbestückungs-Variante".
-- U1 (NE2-T1M) kommt von Ebyte (nicht bei LCSC) und steht deshalb nicht in der LCSC-CSV. J2 trägt die LCSC-Nummer, die tscircuit für `<pinheader>` automatisch vergibt (C57369, erste von drei Alternativen: C57369, C60563, C86750).
+- U1 (NE2-T1M) kommt von Ebyte (nicht bei LCSC) und steht deshalb nicht in der LCSC-CSV. J2 trägt die LCSC-Nummer, die tscircuit für `<pinheader>` automatisch vergibt (C57369, erste von drei Alternativen: C57369, C60563, C86750). J3 (1x4) ist ausdrücklich auf C2691448 gesetzt (die automatische Wahl C160338 wäre ein JST-2x2-Steckverbinder).

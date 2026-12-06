@@ -9,15 +9,17 @@ Platine: 40 x 55 mm, 2 Lagen, 1,6 mm FR-4, Ecken R 2 mm. Quelle: `index.circuit.
 | U1 | Ebyte NE2-T1M (Modul, THT) | eigener Footprint (`lib/NE2T1M.tsx`) | – | – | nein (Handlötung) |
 | J1 | USB-C 16P Buchse (TYPE-C-31-M-12) | jlcpcb:C165948 | C165948 | Extended | ja |
 | J2 | Stiftleiste 1x10, 2,54 mm | THT | – | – | nein (Handlötung) |
-| JP1, JP2 | Lötjumper 2-Pad, **offen** (ab Werk nicht gebrückt) | solderjumper2_p1.6_pw1.0_ph1.5 | – | – | nein (vom Nutzer gebrückt) |
+| J3 | Stiftleiste 1x4 PROG (GND, TXD0, RXD0, BOOT), 2,54 mm | pinrow4_p2.54_id1.0_od1.5_cyw9.8_cyh2.2 (THT) | (C2691448) | – | nein (Handlötung, per Name aus BOM/CPL) |
+| JP1, JP2 | Lötjumper **3-Pad** (1-2 UART1, 2-3 UART0), **offen** (ab Werk nicht gebrückt) | solderjumper3_p1.6_pw1.0_ph1.5 | – | – | nein (vom Nutzer gebrückt) |
+| Q301, Q302 | MMBT3904 NPN (Auto-Reset), Pin 1 B, 2 E, 3 C | SOT-23 (jlcpcb:C20526) | C20526 | Basic | ja |
 | U2 | SRV05-4 (ESD, 4 Kanäle; genutzt Pin 1/3) | jlcpcb:C7420376 | C7420376 | **Preferred** (kein Extended-Aufschlag) | ja |
 | U3 | AMS1117-3.3 | SOT-223 | C6186 | Basic | ja |
 | U4 | CH340C | jlcpcb:C84681 (Pin 1 unten links, gegen den Uhrzeigersinn) | C84681 | Extended | ja |
 | F1 | PTC 500 mA hold, 6 V | 0805 | C269104 | Extended | ja |
-| R101-R104 | 10 kΩ | 0603 | C25804 | Basic | ja |
+| R101-R104, R302, R303 | 10 kΩ (R302/R303: Basis-Widerstände Auto-Reset) | 0603 | C25804 | Basic | ja |
 | R105, R106 | 200 Ω | 0603 | C8218 | Basic | ja |
 | R201, R202 | 5,1 kΩ | 0603 | C23186 | Basic | ja |
-| R301 | 1 kΩ | 0603 | C21190 | Basic | ja |
+| R107, R301 | 1 kΩ (R107: BOOT in Reihe, R301: CH340C TX) | 0603 | C21190 | Basic | ja |
 | C101, C203 | 22 µF | 0805 | C45783 | Basic | ja |
 | C201 | 10 µF | 0805 | C15850 | Basic | ja |
 | C102, C103, C202, C204, C301, C302 | 100 nF (C103: RST nach GND) | 0603 | C14663 | Basic | ja |
@@ -26,6 +28,8 @@ Platine: 40 x 55 mm, 2 Lagen, 1,6 mm FR-4, Ecken R 2 mm. Quelle: `index.circuit.
 Basic/Extended-Angaben für R-/C-Werte stammen aus den Notizen WP1-WP3 (Stand JLC-Snapshot 2026-12-01) und sind vor der Bestellung im JLC-Parts-Browser zu bestätigen. 3 Extended-Typen: J1 (USB-C), U4 (CH340C), F1 (PTC). U2 SRV05-4 ist JLC Preferred.
 
 ## Layout
+
+WP11 (JLC): JP1 (-16,8 / -13,2) und JP2 (-16,8 / -17,0) 3-Pad, Beschriftung "U1"/"U0" unter den äußeren Pads, Legende unten; Q301/Q302 (11,6 / 2,4) und (15,6 / 2,4), R302/R303 darunter im Streifen rechts unter dem Logo; R107 (-7,9 / -7,4, 90°) nahe Modul-Pin 3 (R101 bleibt am Pin); J3 (-14,7 / 17,6) waagerecht oben links neben dem Modul. Keepouts: Lücken 0,6 x 2,1 mm, Pad-Streifen 4,6 x 2,2 mm, unten Jumper-Block 4,8 x 6,0 mm. Platine bleibt 40 x 55 mm.
 
 - Rastermaß: Ursprung = Platinenmitte. Platine x in [-20, +20], y in [-27,5, +27,5].
 - **Obere Kante (RJ45):** U1 bei (0, +7,72). Die RJ45-Front liegt 0,25 mm *hinter* der Kante (Courtyard = Gehäuse + 0,25 mm muss auf der Platine liegen, sonst Platzierungs-DRC-Fehler), Modul mittig, Pins/Lötaugen im Bereich y = +1,2 … -4,1. Unter dem Modulkörper (y > -5,0) befinden sich nur Leiterbahnen/Vias, keine Bauteile.

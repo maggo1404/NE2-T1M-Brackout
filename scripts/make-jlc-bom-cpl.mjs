@@ -1,6 +1,6 @@
 // Derives JLCPCB BOM + CPL (pick & place) CSVs from dist/index/circuit.json.
 // Usage: node scripts/make-jlc-bom-cpl.mjs [circuit.json] [outdir]
-// Hand-soldered parts (HAND_SOLDERED: U1 module, J2 header) and parts with do_not_place (JP1/JP2) are excluded.
+// Hand-soldered parts (HAND_SOLDERED: U1 module, J2 and J3 headers) and parts with do_not_place (JP1/JP2) are excluded.
 import fs from "node:fs"
 import path from "node:path"
 
@@ -14,12 +14,14 @@ const FOOTPRINT_NAMES = {
   "C7420376": "SOT-23-6",
   "C6186": "SOT-223",
   "C84681": "SOP-16",
+  "C20526": "SOT-23",
 }
 const COMMENTS = {
   C165948: "USB-C 16P receptacle",
   C7420376: "SRV05-4 (ESD)",
   C6186: "AMS1117-3.3",
   C269104: "PTC 500mA 6V",
+  C20526: "MMBT3904 (NPN)",
 }
 // JLC CPL rotation corrections (degrees, added to the PCB rotation) per LCSC part.
 // Empty by default: JLC's library orientation of some packages (SOP-16, SOT-223, SOT-23-6, USB-C)
@@ -33,7 +35,7 @@ const ROTATION_OFFSET = {}
 // The footprint origin is the one to use; if the JLC PCBA preview shows J1 shifted by ~0.4 mm in Y, correct it there.
 
 // Hand soldered by the user; kept without doNotPlace so they show in the 3D view.
-const HAND_SOLDERED = new Set(["U1", "J2"])
+const HAND_SOLDERED = new Set(["U1", "J2", "J3"])
 const src = Object.fromEntries(j.filter((e) => e.type === "source_component").map((e) => [e.source_component_id, e]))
 // Guard: a renamed hand-soldered part would silently end up in the BOM/CPL (J2 carries an LCSC number).
 for (const n of HAND_SOLDERED) {

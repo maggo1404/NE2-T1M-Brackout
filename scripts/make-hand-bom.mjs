@@ -3,8 +3,8 @@
 //   docs/BOM-HAND.md                                 (same table as markdown, plus the fixed notes below)
 // All LCSC parts incl. J1, J2, U3, U4, D201-D203 are in the CSV (order quantity = needed + spare). U1 (NE2-T1M module, Ebyte, not LCSC)
 // is NOT in the CSV (an LCSC BOM import would choke on a row without part number), only in docs/BOM-HAND.md. No CPL (hand assembly).
-// Spare parts (0805 parts are easily lost while hand soldering): passives (R, C, PTC F1) and diodes D: +10 %, at least +2. ICs/connectors: none.
-// J2 carries the first auto-assigned LCSC number of tscircuit's <pinheader> (C57369, 1x10 2.54 mm); JP1/JP2 are solder jumpers (no part).
+// Spare parts (0805 parts are easily lost while hand soldering): passives (R, C, PTC F1), diodes D and transistors Q: +10 %, at least +2. ICs/connectors: none.
+// J2 carries the first auto-assigned LCSC number of tscircuit's <pinheader> (C57369, 1x10 2.54 mm); J3 (1x4) is set explicitly to C2691448 (tscircuit's auto pick C160338 is a JST 2x2 connector!); JP1/JP2 are solder jumpers (no part).
 // usage: node scripts/make-hand-bom.mjs [dist/hand/circuit.json] [csv outdir] [md file]
 import fs from "node:fs"
 import path from "node:path"
@@ -33,6 +33,8 @@ const INFO = {
   C20615806: ["H5VSD3B ESD diode, bidirectional, 5 V, 1.5 pF (USB D+/D- to GND)", "SOD-323", "Preferred"],
   C19077497: ["SMF5.0A TVS, UNIDIRECTIONAL (cathode VBUS, anode GND)", "SOD-123FL", "Preferred"],
   C57369: ["Pin header 1x10, 2.54 mm, straight", "THT 1x10 P2.54", "Extended"],
+  C2691448: ["Pin header 1x4, 2.54 mm, straight (J3 PROG)", "THT 1x4 P2.54", "Extended"],
+  C20526: ["MMBT3904 NPN transistor, SOT-23 (auto-reset)", "SOT-23", "Basic"],
 }
 const natural = (a, b) => a.localeCompare(b, "en", { numeric: true })
 const groups = new Map()
@@ -52,7 +54,7 @@ for (const s of src) {
 }
 if (!u1) { console.error("ERROR: U1 not found"); process.exit(1) }
 const rows = [...groups.values()].map((g) => ({ ...g, refs: g.refs.sort(natural) })).sort((a, b) => natural(a.refs[0], b.refs[0]))
-const spareFor = (r) => (/^[RCFD]\d/.test(r.refs[0]) ? Math.max(2, Math.ceil(r.refs.length * 0.1)) : 0)
+const spareFor = (r) => (/^[RCFDQ]\d/.test(r.refs[0]) ? Math.max(2, Math.ceil(r.refs.length * 0.1)) : 0)
 for (const r of rows) { r.need = r.refs.length; r.spare = spareFor(r); r.order = r.need + r.spare }
 const u1Row = { lcsc: "-", desc: "Ebyte NE2-T1M UART-Ethernet module (THT, hand soldered)", pkg: "THT module 18.5 x 32.5 mm", type: "-", refs: ["U1"], note: "Ebyte, nicht LCSC (nur in dieser Datei, nicht in der CSV)" }
 
@@ -75,7 +77,7 @@ const md = [
   ...rows.map((r) => `| ${r.refs.join(", ")} | ${r.need} | ${r.spare} | **${r.order}** | ${r.desc} | ${r.pkg} | [${r.lcsc}](https://www.lcsc.com/product-detail/${r.lcsc}.html) | JLC ${r.type} |`),
   `| ${u1Row.refs[0]} | 1 | 0 | 1 | ${u1Row.desc} | ${u1Row.pkg} | - | ${u1Row.note} |`,
   "",
-  `Summe: ${parts + 1} Bauteile bestückt (${parts} bei LCSC + U1 von Ebyte). LCSC-Bestellung: ${rows.length} Positionen, ${orderParts} Stück inklusive Reserve (Reserve = Passive R/C/PTC und Dioden je +10 %, mindestens +2; ICs und Stecker ohne Reserve). JP1/JP2 sind Lötjumper (kein Bauteil), H1-H4 Montagelöcher.`,
+  `Summe: ${parts + 1} Bauteile bestückt (${parts} bei LCSC + U1 von Ebyte). LCSC-Bestellung: ${rows.length} Positionen, ${orderParts} Stück inklusive Reserve (Reserve = Passive R/C/PTC, Dioden und Transistoren je +10 %, mindestens +2; ICs und Stecker ohne Reserve). JP1/JP2 sind 3-Pad-Lötjumper (kein Bauteil), H1-H4 Montagelöcher.`,
   "",
   "## Hinweise",
   "",
@@ -84,7 +86,7 @@ const md = [
   "- Alle 0805-Pads sind Handlöt-Pads (Raster 2,25 mm, Pad 1,5 x 1,6 mm statt 1,825 mm / 1,025 x 1,4 mm). Die Footprint-Warnungen von tscircuit (\"does not match supplier footprint\") sind deshalb erwartet.",
   "- **C45783 (22 uF, Samsung CL21A226MAQNNNE, 25 V):** laut DigiKey als obsolet geführt, bei LCSC noch gut lieferbar (> 4 Mio. Stück, 2026-12-05). Falls nicht mehr lieferbar: gleichwertiger Ersatz 22 uF / 0805 / X5R / >= 10 V, z. B. [C98190](https://www.lcsc.com/product-detail/C98190.html) (Samsung CL21A226MOQNNNE, 16 V, > 700 000 Stück) oder [C29277](https://www.lcsc.com/product-detail/C29277.html) (10 V). Verwendet an C101 (VCC Modul) und C203 (3V3-LDO-Ausgang).",
   "- J1 (USB-C, 0,5 mm Pitch) ist das schwierigste Bauteil, siehe README \"Handbestückungs-Variante\".",
-  "- U1 (NE2-T1M) kommt von Ebyte (nicht bei LCSC) und steht deshalb nicht in der LCSC-CSV. J2 trägt die LCSC-Nummer, die tscircuit für `<pinheader>` automatisch vergibt (C57369, erste von drei Alternativen: C57369, C60563, C86750).",
+  "- U1 (NE2-T1M) kommt von Ebyte (nicht bei LCSC) und steht deshalb nicht in der LCSC-CSV. J2 trägt die LCSC-Nummer, die tscircuit für `<pinheader>` automatisch vergibt (C57369, erste von drei Alternativen: C57369, C60563, C86750). J3 (1x4) ist ausdrücklich auf C2691448 gesetzt (die automatische Wahl C160338 wäre ein JST-2x2-Steckverbinder).",
   "",
 ]
 fs.writeFileSync(mdFile, md.join("\n"))

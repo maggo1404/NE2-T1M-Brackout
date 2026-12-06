@@ -41,8 +41,16 @@ const placement: Placement = {
   C301: { x: -9.8, y: -12.0, rot: 0 },
   C302: { x: -3.0, y: -19.6, rot: 0 },
   R301: { x: -7.6, y: -19.8, rot: 180 },
-  JP1: { x: -12.4, y: -16.0, rot: 0 },
-  JP2: { x: -12.4, y: -19.4, rot: 0 },
+  // 3-pad solder jumpers: origin = pad 1 (UART1), pads at x0, x0+1.6, x0+3.2 (pad 3 = UART0)
+  JP1: { x: -16.8, y: -13.2, rot: 0 },
+  JP2: { x: -16.8, y: -17.0, rot: 0 },
+  // auto-reset (free area right of the module, below the logo), BOOT series resistor, PROG header
+  Q301: { x: 11.6, y: 2.4, rot: 0 },
+  Q302: { x: 15.6, y: 2.4, rot: 0 },
+  R302: { x: 11.6, y: -0.2, rot: 0 },
+  R303: { x: 15.6, y: -0.2, rot: 0 },
+  R107: { x: -7.9, y: -7.4, rot: 90 }, // behind R101 at pin 3 (BOOT)
+  J3: { x: -14.7, y: 17.6, rot: 0 },
   // header on the left edge, pin 1 (5V) at the top
   J2: { x: -15.2, y: 2, rot: 270 },
 }
@@ -96,14 +104,15 @@ export default () => (
       </Fragment>
     ))}
 
-    {/* Solder-jumper keepouts (JP1 at y=-16.0, JP2 at y=-19.4; pads x -12.9..-11.9 / -11.3..-10.3, 1.5 mm tall, gap x -11.9..-11.3).
-        Top: the 0.6 mm gaps (+0.3 mm beyond the pad ends) and the strip between the two jumpers stay free of traces and pour.
-        Bottom: the whole jumper block + 0.3 mm (no pads there, so nothing may run or pour underneath).
-        (A keepout may not overlap pad copper, so the pads themselves cannot be covered; hence placementDrcChecksDisabled on the board.) */}
-    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-11.6} pcbY={-16.0} layers={["top"]} allowPlacements />
-    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-11.6} pcbY={-19.4} layers={["top"]} allowPlacements />
-    <keepout shape="rect" width="2.6mm" height="1.7mm" pcbX={-11.6} pcbY={-17.7} layers={["top"]} allowPlacements />
-    <keepout shape="rect" width="3.2mm" height="5.5mm" pcbX={-11.6} pcbY={-17.7} layers={["bottom"]} />
+    {/* Solder-jumper keepouts (3-pad jumpers JP1 at y=-13.2, JP2 at y=-16.6; pad centres x -16.8 / -15.2 / -13.6, pads 1.0 x 1.5 mm, gaps 0.6 mm
+        centred x -16.0 and -14.4). Top: the four 0.6 mm gaps (+0.3 mm beyond the pad ends) and the strip between the two jumpers stay free of traces and pour.
+        Bottom: the whole jumper block + 0.3 mm (no pads there, so nothing may run or pour underneath). */}
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-16.0} pcbY={-13.2} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-14.4} pcbY={-13.2} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-16.0} pcbY={-17.0} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-14.4} pcbY={-17.0} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="4.6mm" height="2.2mm" pcbX={-15.2} pcbY={-15.1} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="4.8mm" height="6.0mm" pcbX={-15.2} pcbY={-15.1} layers={["bottom"]} />
 
     <copperpour name="GND_TOP" layer="top" connectsTo="net.GND" boardEdgeMargin="0.5mm" clearance="0.25mm" useThermalReliefs />
     <copperpour name="GND_BOT" layer="bottom" connectsTo="net.GND" boardEdgeMargin="0.5mm" clearance="0.25mm" useThermalReliefs />
@@ -126,9 +135,24 @@ export default () => (
     <silkscreentext text="EN" pcbX={-13.37} pcbY={-4.35} fontSize="1mm" />
     <silkscreentext text="ST0" pcbX={-13.02} pcbY={-6.89} fontSize="1mm" />
     <silkscreentext text="ST1" pcbX={-13.07} pcbY={-9.43} fontSize="1mm" />
-    {/* jumper legend: "JP1 TX / JP2 RX - bridge for USB, open for ext. MCU" (3 lines, 1.0 mm) */}
-    <silkscreentext text="JP1 TX / JP2 RX" pcbX={-7} pcbY={-23.4} fontSize="1mm" />
-    <silkscreentext text="bridge = USB" pcbX={-7} pcbY={-24.6} fontSize="1mm" />
-    <silkscreentext text="open = ext. MCU" pcbX={-7} pcbY={-25.8} fontSize="1mm" />
+    {/* jumper marking: names left of the pads, "U1"/"U0" (UART1 / UART0) under the outer pads, legend in the bottom strip */}
+    <silkscreentext text="JP1" pcbX={-19.0} pcbY={-13.2} fontSize="0.8mm" />
+    <silkscreentext text="JP2" pcbX={-19.0} pcbY={-17.0} fontSize="0.8mm" />
+    <silkscreentext text="U1" pcbX={-16.8} pcbY={-15.1} fontSize="0.7mm" />
+    <silkscreentext text="U0" pcbX={-13.6} pcbY={-15.1} fontSize="0.7mm" />
+    <silkscreentext text="U1" pcbX={-16.8} pcbY={-18.6} fontSize="0.7mm" />
+    <silkscreentext text="U0" pcbX={-13.6} pcbY={-18.6} fontSize="0.7mm" />
+    <silkscreentext text="JP1/JP2: 1-2 = UART1 (Daten)" pcbX={-7.0} pcbY={-24.0} fontSize="0.75mm" />
+    <silkscreentext text="2-3 = UART0 (Flashen)" pcbX={-7.0} pcbY={-24.9} fontSize="0.75mm" />
+    <silkscreentext text="offen = ext. MCU" pcbX={-7.0} pcbY={-25.8} fontSize="0.75mm" />
+    {/* J3 PROG pin labels (UART0 from the module's point of view), above the pins */}
+    <silkscreentext text="GND" pcbX={-18.51} pcbY={19.3} fontSize="0.7mm" />
+    <silkscreentext text="TXD0" pcbX={-15.97} pcbY={19.3} fontSize="0.7mm" />
+    <silkscreentext text="RXD0" pcbX={-13.43} pcbY={19.3} fontSize="0.7mm" />
+    <silkscreentext text="BOOT" pcbX={-10.89} pcbY={19.3} fontSize="0.7mm" />
+    <silkscreentext text="J3 PROG" pcbX={-14.7} pcbY={15.8} fontSize="0.8mm" />
+    {/* Q301/Q302 (EasyEDA footprints carry no reference text) */}
+    <silkscreentext text="Q301" pcbX={11.6} pcbY={4.3} fontSize="0.7mm" />
+    <silkscreentext text="Q302" pcbX={15.6} pcbY={4.3} fontSize="0.7mm" />
   </board>
 )

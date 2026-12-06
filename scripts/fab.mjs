@@ -25,7 +25,7 @@ if (HAND) {
   try {
     tsci("check", "placement", "hand.circuit.tsx")
     tsci("build", "hand.circuit.tsx")
-    node("scripts/verify-ic-orientation.mjs", SRC, "U3:4,U4:16") // no U2 in the hand variant (discrete ESD D201-D203)
+    node("scripts/verify-ic-orientation.mjs", SRC, "U3:4,U4:16,Q301:3,Q302:3") // no U2 in the hand variant (discrete ESD D201-D203)
     node("scripts/check-clearance.mjs", SRC)
     node("scripts/check-logo-area.mjs", SRC) // bottom logo sits on the GND pour: no bottom copper of other nets in its box
     fs.copyFileSync(SRC, TMP)
@@ -53,7 +53,7 @@ const TMP = "built.circuit.json" // tsci export wants a *.circuit.json file name
 try {
   tsci("check", "placement", "index.circuit.tsx") // exit 1 on courtyard collisions / placement DRC errors
   tsci("build", "index.circuit.tsx")
-  node("scripts/verify-ic-orientation.mjs", SRC)
+  node("scripts/verify-ic-orientation.mjs", SRC, "U2:6,U3:4,U4:16,Q301:3,Q302:3")
   node("scripts/check-clearance.mjs", SRC)
   fs.copyFileSync(SRC, TMP)
   fs.mkdirSync("fab", { recursive: true })

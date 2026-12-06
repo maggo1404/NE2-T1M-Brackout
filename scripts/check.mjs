@@ -1,13 +1,13 @@
 // `npm run check`: tscircuit skill check chain (source, netlist, pin_specification, schematic-placement, placement).
 // Fails on errors; schematic-placement exits 0 even with issues, so its output is inspected (clean run prints nothing).
-// pin_specification: only JP1/JP2 (solder jumpers, no power pins) and J1 "no requires_power" (USB-C is a source) remain, allowed below.
+// pin_specification: only JP1/JP2 (solder jumpers) and Q301/Q302 (BJTs), no power pins, and J1 "no requires_power" (USB-C is a source) remain, allowed below.
 import { spawnSync } from "node:child_process"
 
 // usage: node scripts/check.mjs [hand]   (default: JLC variant index.circuit.tsx; `hand` = hand.circuit.tsx, `npm run check:hand`)
 const HAND = process.argv[2] === "hand"
 const FILE = HAND ? "hand.circuit.tsx" : "index.circuit.tsx"
 // Hand variant additionally: the discrete ESD diodes D201-D203 (passive 2-pin parts, no supply pins), see docs/DECISIONS.md
-const ALLOWED_PIN_SPEC = [/\b(JP1|JP2)\b/, /J1 has no pin with requires_power/, ...(HAND ? [/\b(D201|D202|D203)\b/] : [])]
+const ALLOWED_PIN_SPEC = [/\b(JP1|JP2|Q301|Q302)\b/, /J1 has no pin with requires_power/, ...(HAND ? [/\b(D201|D202|D203)\b/] : [])]
 let failed = false
 
 const run = (...args) => {

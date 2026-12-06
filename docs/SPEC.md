@@ -25,8 +25,8 @@ Die Herstellerdateien sind **nicht** im Repo eingecheckt (Urheberrecht). Die unt
 
 | Pin | Name | Funktion / Herstellerempfehlung | Beschaltung auf dem Breakout |
 |---|---|---|---|
-| 1 | RXD0 | NC, Programmierschnittstelle | offen lassen |
-| 2 | TXD0 | NC, Programmierschnittstelle | offen lassen |
+| 1 | RXD0 | Programmier-UART Eingang (3,3 V) | `NE_RXD0` -> JP1 Pad 3, Header J3 |
+| 2 | TXD0 | Programmier-UART Ausgang (3,3 V) | `NE_TXD0` -> JP2 Pad 3, Header J3 |
 | 3 | BOOT | NC, Programmierschnittstelle, **ext. Pull-up empfohlen** | 10 k → 3V3 |
 | 4 | RST | Reset, LOW > 100 µs, **ext. Pull-up empfohlen** | 10 k → 3V3, auf Header |
 | 5 | EN | HIGH = Vollduplex, LOW = Halbduplex (RS485-DE-Ausgang); für TTL Pull-up | 10 k → 3V3, auf Header |
@@ -96,16 +96,24 @@ USB-C ──VBUS── (PTC 500 mA) ──+5V── AMS1117-3.3 ──3V3──�
    │                                                  ├── CH340C VCC/V3
    ├─D+/D−── SRV05-4 ── CH340C UD+/UD−            └── Header
    └─CC1/CC2── 5,1 kΩ → GND
-CH340C TXD ─ R301 1k ─[CH_TXD_R]─ JP1 ─[NE_RXD]─► NE2 RXD (8) ──► Header "RXD"
-CH340C RXD ◄─[CH_RXD]─ JP2 ─[NE_TXD]─ NE2 TXD (9) ──► Header "TXD"
-(JP1/JP2 ab Werk OFFEN: USB-UART funktioniert erst nach Brücken beider Jumper)
+CH340C TXD ─ R301 1k ─[CH_TXD_R]─ JP1 ┬ 1-2 ─[NE_RXD]──► NE2 RXD (8) ──► Header "RXD"
+                                      └ 2-3 ─[NE_RXD0]─► NE2 RXD0 (1) ──► J3 "RXD0"
+CH340C RXD ◄─[CH_RXD]─ JP2 ┬ 1-2 ─[NE_TXD]──  NE2 TXD (9) ──► Header "TXD"
+                           └ 2-3 ─[NE_TXD0]─  NE2 TXD0 (2) ──► J3 "TXD0"
+(JP1/JP2 ab Werk OFFEN; 1-2 = UART1 Daten, 2-3 = UART0 Flashen)
+Auto-Reset: CH340C DTR# (13) ─R302 10k─ Q301.B, RTS# (14) ─ Q301.E, Q301.C ─ NE_RST (4)
+            CH340C RTS# (14) ─R303 10k─ Q302.B, DTR# (13) ─ Q302.E, Q302.C ─ NE_BOOT_EXT ─ R107 1k ─ NE_BOOT (3) (R101 10k Pull-up) ; J3 "BOOT"
 ```
 
-- **USB-UART:** CH340C (SOP-16, interner Takt, C84681). Betrieb an **3,3 V**: VCC und V3 verbunden, je 100 nF. Kein Pegelwandler nötig. Modem-Pins (CTS/DSR/RI/DCD/DTR/RTS/R232) offen (R232 an GND, falls Datenblatt das verlangt – prüfen).
+- **USB-UART:** CH340C (SOP-16, interner Takt, C84681). Betrieb an **3,3 V**: VCC und V3 verbunden, je 100 nF. Kein Pegelwandler nötig. Modem-Pins DTR#/RTS# (13/14) treiben den Auto-Reset (Q301/Q302), CTS/DSR/RI/DCD/R232 offen (R232 an GND, falls Datenblatt das verlangt – prüfen).
 - **USB-C:** 16-Pin-Buchse, nur USB 2.0. CC1/CC2 je 5,1 kΩ an GND (UFP/Sink). D+ (A6/B6) und D− (A7/B7) jeweils verbunden. SBU offen. Schirm an GND.
 - **ESD:** SRV05-4 (LCSC C7420376, JLC Preferred, SOT-23-6) an D+/D−, direkt an der Buchse. Genutzt werden nur Kanal Pin 1 (D−) und Pin 3 (D+); Pin 2 = GND, Pin 5 = VCC/VBUS, Pins 4/6 offen. Pinbelegung aus dem EasyEDA-Footprint abgeleitet und noch gegen das Hersteller-Datenblatt zu bestätigen.
 - **3,3-V-Regler:** AMS1117-3.3 (C6186, Basic), Ein 10 µF + 100 nF, Aus 22 µF + 100 nF. Budget ≈ 200 mA Modul + 20 mA CH340C.
 - **Trennung UART:** JP1/JP2 sind echte 2-Pad-Lötjumper, ab Werk **OFFEN** (kein `bridgedPins`). Jede Seite hat ein eigenes Netz: CH340C TXD -> R301 (1 kΩ) -> `CH_TXD_R` -> JP1 -> `NE_RXD`; `NE_TXD` -> JP2 -> `CH_RXD` -> CH340C RXD. Zum USB-Betrieb beide mit Lötzinn brücken; offen lassen für externen MCU am Header. Siebdruck: "JP1 TX / JP2 RX, bridge = USB, open = ext. MCU".
+- **3-Pad-Jumper (WP11):** JP1/JP2 sind `solderjumper` mit 3 Pads (Mitte = CH340C-Seite, äußere Pads UART1 bzw. UART0), ab Werk offen. Netze `NE_RXD0`/`NE_TXD0` für UART0. Keepouts in den Lücken, über dem Pad-Streifen und unten über dem Jumper-Block.
+- **Auto-Reset (WP11):** Q301/Q302 MMBT3904 (C20526, SOT-23, Pin 1 B, 2 E, 3 C) mit R302/R303 10 kΩ an den Basen; Wahrheitstabelle siehe README. **R107** 1 kΩ in Reihe zwischen Modul-BOOT (Pin 3, R101 10 kΩ Pull-up bleibt am Pin) und `NE_BOOT_EXT`: Low-Pegel ≈ 0,39 V (Vce(sat) 0,1 V).
+- **Header J3 PROG:** 1x4, 2,54 mm, THT, von Hand gelötet (GND, TXD0, RXD0, BOOT), per Name aus JLC-BOM/CPL ausgeschlossen.
+- **OFFENE FRAGE:** dk8.de nennt Pin 14 (LED0+) "3,3 V" und Pin 16 (LED1-) "Masse". Falls intern, schließt STATE1 an Pin 16 den Ausgang nach GND kurz. Vor der Bestellung an einem losen Modul Durchgang Pin 16-Pin 10 und Pin 14-Pin 11 messen. Keine Designänderung.
 - **Header J2:** 1×10, 2,54 mm, THT (vom Nutzer selbst gelötet); Pin 1 ("5V OUT") ist nur Ausgang, kein Einspeisen von 5 V bei angeschlossenem USB: `5V, 3V3, GND, RXD, TXD, RST, RELOAD, EN, STATE0, STATE1` (RXD/TXD aus Modulsicht beschriftet).
 - **Keine** Taster und **keine** zusätzlichen Status-LEDs (Nutzerentscheidung). Nur die RJ45-eigenen LEDs.
 - **Montage:** 4 × M3-Löcher (Ø 3,2 mm, NPTH oder GND-plattiert), Abstand Lochmitte ↔ Kante ≥ 3,5 mm.
@@ -113,8 +121,8 @@ CH340C RXD ◄─[CH_RXD]─ JP2 ─[NE_TXD]─ NE2 TXD (9) ──► Header "TX
 ## 6. Fertigung
 
 - JLCPCB, **2 Lagen**, 1,6 mm FR-4, HASL bleifrei, 1 oz.
-- JLC-PCBA einseitig (Top), **nur SMD**. NE2-T1M und Stiftleiste lötet der Nutzer selbst (U1/J2 per Name aus BOM/CPL ausgeschlossen, damit ihre 3D-Modelle sichtbar bleiben; JP1/JP2 `doNotPlace`).
-- Passive: **0603**, wo möglich **JLC Basic** (Liste siehe `docs/BOM.md`). Unvermeidliche Extended Parts: CH340C, USB-C-Buchse, PTC (SRV05-4 ist JLC Preferred, kein Extended-Aufschlag).
+- JLC-PCBA einseitig (Top), **nur SMD**. NE2-T1M und Stiftleiste lötet der Nutzer selbst (U1/J2/J3 per Name aus BOM/CPL ausgeschlossen, damit ihre 3D-Modelle sichtbar bleiben; JP1/JP2 `doNotPlace`).
+- Passive: **0603** (R302/R303 10k C25804, R107 1k C21190), Q301/Q302 MMBT3904 C20526 (Basic), wo möglich **JLC Basic** (Liste siehe `docs/BOM.md`). Unvermeidliche Extended Parts: CH340C, USB-C-Buchse, PTC (SRV05-4 ist JLC Preferred, kein Extended-Aufschlag).
 - Designregeln (Ziel, konservativ): Leiterbahn ≥ 0,2 mm Signal; 5V/3V3 Ziel ≥ 0,5 mm, tatsächlich vom Autorouter 0,2-0,3 mm (ausreichend für < 0,5 A), Kupfer-Abstand ≥ 0,15 mm (geprüft in `npm run fab`, gemessen min. 0,20 mm), Via 0,3/0,6 mm, Restring ≥ 0,15 mm.
 - USB D+/D−: als Paar, kurz, möglichst ohne Via, 90 Ω differenziell wird bei Full-Speed (12 Mbit/s) nicht kritisch.
 

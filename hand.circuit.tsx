@@ -4,9 +4,11 @@ import { UsbPowerSection } from "./lib/UsbPowerSection"
 import { UartSection } from "./lib/UartSection"
 import type { Placement } from "./lib/placement"
 
-// Board 40 x 55 mm, centre (0,0). Top edge y=+27.5 (RJ45), bottom edge y=-27.5 (USB-C).
+// Board 40 x 60 mm (hand variant; the JLC variant stays 40 x 55), centre (0,0). Top edge y=+30 (RJ45), bottom edge y=-30 (USB-C).
+// 5 mm taller than the JLC board (WP11): Q301/Q302 + R303 (DTR/RTS auto-reset) need the room (the top-right free area is blocked by the bottom logo).
+// The module therefore sits 2.5 mm higher (U1_Y = 10.22) and the USB-C 2.5 mm lower than in the 55 mm layout; everything else keeps its coordinates.
 const W = 40
-const H = 55
+const H = 60
 const TOP = H / 2
 const BOT = -H / 2
 const U1_Y = TOP - 19.53 - 0.25 // RJ45 front 0.25 mm inside top edge (courtyard = body+0.25 must stay on board)
@@ -46,16 +48,26 @@ const placement: Placement = {
   C301: { x: -7.0, y: -11.0, rot: 0 },
   C302: { x: -4.6, y: -23.0, rot: 0 },
   R301: { x: -9.8, y: -23.0, rot: 0 },
-  JP1: { x: -15.0, y: -15.6, rot: 0 },
-  JP2: { x: -15.0, y: -19.0, rot: 0 },
+  // 3-pad solder jumpers: origin = pad 1 (UART1), pads at x0, x0+1.6, x0+3.2 (pad 3 = UART0)
+  JP1: { x: -16.8, y: -14.1, rot: 0 },
+  JP2: { x: -16.8, y: -17.5, rot: 0 },
+  // auto-reset parts: Q301/Q302 + R303 in the bottom band (the 5 mm of extra board height), R302 left of U4 below JP2
+  Q301: { x: -10.6, y: -26.8, rot: 90 },
+  Q302: { x: -7.2, y: -26.8, rot: 90 },
+  R302: { x: -15.8, y: -21.1, rot: 0 },
+  R303: { x: -3.45, y: -26.4, rot: 0 },
+  R107: { x: -2.5, y: -10.3, rot: 180 }, // behind R101 (pin 3 BOOT), in the gap between the pull-up row and U4
+  J3: { x: -14.7, y: 17.6, rot: 0 },
   // header on the left edge, pin 1 (5V) at the top
   J2: { x: -15.2, y: 2, rot: 270 },
 }
 
 const BELOW = ["R301", "C302"] // label below the part (nothing but board edge / outline-free space there)
-const labelled = ["R105", "R101", "R102", "C103", "C204", "R106", "R103", "C102", "C101", "R104", "C202", "R201", "R202", "F1", "C201", "C203", "C301", "C302", "R301"]
+const labelled = ["R107", "R302", "R303", "R105", "R101", "R102", "C103", "C204", "R106", "R103", "C102", "C101", "R104", "C202", "R201", "R202", "F1", "C201", "C203", "C301", "C302", "R301"]
 // explicit label positions where a via or a neighbouring outline sits at the default spot (checked against vias/pads/outlines of the build)
 const LABEL_AT: Record<string, [number, number]> = {
+  R302: [-15.8, -22.9],
+  R303: [-3.45, -28.0],
   F1: [10.4, -13.5], // directly right of the F1 pads
   R201: [1.0, -9.05],
   R106: [12.7, -2.6],
@@ -66,10 +78,10 @@ const refLabels: Record<string, [number, number]> = Object.fromEntries(
 )
 
 const holes: Array<[string, number, number]> = [
-  ["H1", -16.5, 24],
-  ["H2", 16.5, 24],
-  ["H3", -16.5, -24],
-  ["H4", 16.5, -24],
+  ["H1", -16.5, TOP - 3.5],
+  ["H2", 16.5, TOP - 3.5],
+  ["H3", -16.5, -(H / 2 - 3.5)],
+  ["H4", 16.5, -(H / 2 - 3.5)],
 ]
 
 export default () => (
@@ -114,12 +126,14 @@ export default () => (
       </Fragment>
     ))}
 
-    {/* Solder-jumper keepouts (JP1 at (-15.0,-15.6), JP2 at (-15.0,-19.0); pads x -15.5..-14.5 / -13.9..-12.9, gap centred -14.2).
-        Same scheme as the JLC variant: top = the 0.6 mm gaps (+0.3 mm) and the strip between the jumpers, bottom = whole jumper block + 0.3 mm. */}
-    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-14.2} pcbY={-15.6} layers={["top"]} allowPlacements />
-    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-14.2} pcbY={-19.0} layers={["top"]} allowPlacements />
-    <keepout shape="rect" width="2.6mm" height="1.7mm" pcbX={-14.2} pcbY={-17.3} layers={["top"]} allowPlacements />
-    <keepout shape="rect" width="3.2mm" height="5.5mm" pcbX={-14.2} pcbY={-17.3} layers={["bottom"]} />
+    {/* Solder-jumper keepouts (3-pad jumpers JP1 at y=-14.1, JP2 at y=-17.5; pad centres x -16.8 / -15.2 / -13.6, pads 1.0 x 1.5 mm, gaps 0.6 mm
+        centred x -16.0 and -14.4). Same scheme as the JLC variant: top = the four 0.6 mm gaps (+0.3 mm) and the strip between the jumpers, bottom = whole jumper block + 0.3 mm. */}
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-16.0} pcbY={-14.1} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-14.4} pcbY={-14.1} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-16.0} pcbY={-17.5} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="0.6mm" height="2.1mm" pcbX={-14.4} pcbY={-17.5} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="4.6mm" height="1.8mm" pcbX={-15.2} pcbY={-15.8} layers={["top"]} allowPlacements />
+    <keepout shape="rect" width="4.8mm" height="5.5mm" pcbX={-15.2} pcbY={-15.8} layers={["bottom"]} />
 
     <copperpour name="GND_TOP" layer="top" connectsTo="net.GND" boardEdgeMargin="0.5mm" clearance="0.25mm" useThermalReliefs />
     <copperpour name="GND_BOT" layer="bottom" connectsTo="net.GND" boardEdgeMargin="0.5mm" clearance="0.25mm" useThermalReliefs />
@@ -127,7 +141,7 @@ export default () => (
     {/* Logo as in the JLC variant (scripts/logo/apply-logo.mjs, centre 14.2/10.0 mm). Title + version on the BOTTOM silk, marked HAND. */}
     <silkscreentext text="NE2-T1M Breakout" layer="bottom" pcbX={14.1} pcbY={2.6} fontSize="0.85mm" />
     <silkscreentext text="V0.1 HAND" layer="bottom" pcbX={14.1} pcbY={1.1} fontSize="0.85mm" />
-    <silkscreentext text="USB" pcbX={10.9} pcbY={-25.6} fontSize="1.2mm" />
+    <silkscreentext text="USB" pcbX={10.9} pcbY={BOT + 1.9} fontSize="1.2mm" />
     {/* J2 pin labels, 1.0 mm, right of the pins (pin 1 = 5 V OUTPUT only).
         The gerber exporter does not honour anchorAlignment the way the SVG does (it mirrors left/right), so all labels use the
         default "center" anchor (identical in SVG and gerber) with pcbX = text left edge (-13.95) + half the measured text width. */}
@@ -142,20 +156,31 @@ export default () => (
     <silkscreentext text="ST0" pcbX={-13.02} pcbY={-6.89} fontSize="1mm" />
     <silkscreentext text="ST1" pcbX={-13.07} pcbY={-9.43} fontSize="1mm" />
     {/* Reference designators of the parts whose library footprints carry no label (chips from EasyEDA/NE2T1M), 1.0 mm */}
-    <silkscreentext text="U1" pcbX={0} pcbY={22} fontSize="1mm" />
+    <silkscreentext text="U1" pcbX={0} pcbY={TOP - 5.5} fontSize="1mm" />
     <silkscreentext text="U3" pcbX={14.3} pcbY={-12.4} fontSize="1mm" />
     <silkscreentext text="U4" pcbX={-6.7} pcbY={-17.2} fontSize="1mm" />
-    <silkscreentext text="J1" pcbX={4} pcbY={-23.6} fontSize="1mm" />
+    <silkscreentext text="J1" pcbX={4} pcbY={J1_Y - 1.72} fontSize="1mm" />
     <silkscreentext text="D201" pcbX={0.3} pcbY={-15.55} fontSize="0.8mm" />
     <silkscreentext text="D202" pcbX={4.6} pcbY={-15.55} fontSize="0.8mm" />
     <silkscreentext text="D203" pcbX={2.5} pcbY={-14.85} fontSize="0.8mm" />
-    {/* JP1/JP2 labels: left of their own pads (pads x -15.5..-12.9) */}
-    <silkscreentext text="JP1" pcbX={-17.5} pcbY={-15.8} fontSize="0.8mm" />
-    <silkscreentext text="JP2" pcbX={-17.5} pcbY={-19.0} fontSize="0.8mm" />
-    {/* jumper legend: small, 1.0 mm below the J2 pin 10 ring / ST1 and 0.9 mm above the JP1 pads (3 lines, 0.75 mm) */}
-    <silkscreentext text="JP1 TX / JP2 RX" pcbX={-15.5} pcbY={-11.7} fontSize="0.75mm" />
-    <silkscreentext text="bridge = USB" pcbX={-15.5} pcbY={-12.5} fontSize="0.75mm" />
-    <silkscreentext text="open = ext. MCU" pcbX={-15.5} pcbY={-13.3} fontSize="0.75mm" />
+    {/* JP1/JP2 names left of their pads, "U1"/"U0" (UART1 / UART0) under the outer pads, legend above JP1 */}
+    <silkscreentext text="JP1" pcbX={-19.0} pcbY={-14.1} fontSize="0.8mm" />
+    <silkscreentext text="JP2" pcbX={-19.0} pcbY={-17.5} fontSize="0.8mm" />
+    <silkscreentext text="U1" pcbX={-16.8} pcbY={-15.8} fontSize="0.7mm" />
+    <silkscreentext text="U0" pcbX={-13.6} pcbY={-15.8} fontSize="0.7mm" />
+    <silkscreentext text="U1" pcbX={-16.8} pcbY={-19.2} fontSize="0.7mm" />
+    <silkscreentext text="U0" pcbX={-13.6} pcbY={-19.2} fontSize="0.7mm" />
+    <silkscreentext text="1-2 = UART1 (Daten)" pcbX={-15.8} pcbY={-11.05} fontSize="0.65mm" />
+    <silkscreentext text="2-3 = UART0 (Flashen)" pcbX={-15.8} pcbY={-11.8} fontSize="0.65mm" />
+    <silkscreentext text="offen = ext. MCU" pcbX={-15.8} pcbY={-12.5} fontSize="0.65mm" />
+    {/* J3 PROG pin labels (UART0 from the module's point of view), above the pins */}
+    <silkscreentext text="GND" pcbX={-18.51} pcbY={19.3} fontSize="0.7mm" />
+    <silkscreentext text="TXD0" pcbX={-15.97} pcbY={19.3} fontSize="0.7mm" />
+    <silkscreentext text="RXD0" pcbX={-13.43} pcbY={19.3} fontSize="0.7mm" />
+    <silkscreentext text="BOOT" pcbX={-10.89} pcbY={19.3} fontSize="0.7mm" />
+    <silkscreentext text="J3 PROG" pcbX={-14.7} pcbY={15.8} fontSize="0.8mm" />
+    <silkscreentext text="Q301" pcbX={-10.6} pcbY={-28.8} fontSize="0.7mm" />
+    <silkscreentext text="Q302" pcbX={-7.2} pcbY={-28.8} fontSize="0.7mm" />
     {/* Reference texts of the 0805 parts (footprint texts are hidden, see handNoRef): 0.8 mm, centred 1.6 mm above (or below, where noted)
         the part, i.e. in the middle of the 0.8 mm gap between the part's own outline (+1.2) and the outline of the row above (-1.2). */}
     {Object.entries(refLabels).map(([n, [x, y]]) => (

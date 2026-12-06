@@ -21,6 +21,8 @@
 | R7 | Review Handbestückungs-Variante (unabhängig) | `reviews/R7-hand.md` | WP9 | erledigt (bedingt Go) |
 | WP10 | Fixes aus R7 (Hand-Variante): D203-Polung/Diodentest und D+/D--Brückenhinweis im README, Siebdruck (Jumper-Legende, D202/F1/JP2, Referenztexte der 0805-Teile mit eigenen Labels statt Footprint-Text, `USB`), LCSC-CSV ohne U1 und mit Reserve-Spalten, `F_Fab.gbr` aus dem Hand-Zip, C45783-Ersatzhinweis | `hand.circuit.tsx`, `lib/placement.ts`, `lib/*Section.tsx`, `scripts/fix-drill-slots.mjs`, `scripts/fab.mjs`, `scripts/make-hand-bom.mjs`, `README.md`, `docs/BOM-HAND.md`, `fab/hand/` | R7 | erledigt |
 
+| WP11 | 3-Pad-Lötjumper JP1/JP2 (UART1/UART0), Auto-Reset Q301/Q302 (+R302/R303), R107 BOOT-Serienwiderstand, Header J3 PROG, README Flashen, offene Frage Pin 14/16 | `lib/UartSection.tsx`, `lib/ModuleSection.tsx`, `index.circuit.tsx`, `hand.circuit.tsx`, Skripte, Docs | WP10 | erledigt |
+
 ## Schnittstellen-Vertrag (globale Netze)
 
 Alle Sektionen sind React-Komponenten, die eine `<group>` zurückgeben und **nur über diese globalen Netze** (`net.<NAME>`) mit dem Rest verbunden sind. Komponentennamen sind global eindeutig (Präfixe unten).
@@ -32,13 +34,17 @@ Alle Sektionen sind React-Komponenten, die eine `<group>` zurückgeben und **nur
 | `V3V3` | 3,3 V LDO-Ausgang | WP2 | WP1, WP3 |
 | `GND` | Masse | alle | alle |
 | `USB_DP` / `USB_DM` | USB D+/D− (nach ESD) | WP2 | WP3 (CH340C UD+/UD−) |
-| `NE_RXD` | Modul-Pin 8 (Eingang), Modulseite von JP1 | WP1 | WP3 (JP1 pin2; Header) |
-| `NE_TXD` | Modul-Pin 9 (Ausgang), Modulseite von JP2 | WP1 | WP3 (JP2 pin1; Header) |
-| `CH_TXD_R` | CH340C TXD nach R301 (1 kΩ), CH340-Seite von JP1 | WP3 | WP3 (R301 pin2, JP1 pin1) |
-| `CH_RXD` | CH340-Seite von JP2, an CH340C RXD | WP3 | WP3 (JP2 pin2, U4 RXD) |
+| `NE_RXD` | Modul-Pin 8 (Eingang), UART1-Seite von JP1 | WP1 | WP3 (JP1 pin1; Header) |
+| `NE_TXD` | Modul-Pin 9 (Ausgang), UART1-Seite von JP2 | WP1 | WP3 (JP2 pin1; Header) |
+| `NE_RXD0` / `NE_TXD0` | Modul-Pins 1 / 2 (UART0, Programmierung), UART0-Seite (Pad 3) von JP1 / JP2, Header J3 | WP1 | WP3 (JP1 pin3, JP2 pin3, J3) |
+| `NE_BOOT` | Modul-Pin 3 (BOOT/GPIO0), R101 10 kΩ Pull-up, R107 | WP1 | WP1 |
+| `NE_BOOT_EXT` | hinter R107 (1 kΩ): Q302 Kollektor, J3 BOOT | WP1 (R107) | WP3 (Q302, J3) |
+| `CH_DTR` / `CH_RTS` | CH340C DTR# (Pin 13) / RTS# (Pin 14) | WP3 | WP3 (Q301/Q302, R302/R303) |
+| `CH_TXD_R` | CH340C TXD nach R301 (1 kΩ), CH340-Seite (Mitte, Pad 2) von JP1 | WP3 | WP3 (R301 pin2, JP1 pin2) |
+| `CH_RXD` | CH340-Seite (Mitte, Pad 2) von JP2, an CH340C RXD | WP3 | WP3 (JP2 pin2, U4 RXD) |
 | `NE_RST` | Modul-Pin 4 (zusätzlich C103 100 nF nach GND) | WP1 | WP1, WP3 (Header) |
 | `NE_RELOAD` | Modul-Pin 6 | WP1 | WP3 (Header) |
 | `NE_EN` | Modul-Pin 5 | WP1 | WP3 (Header) |
 | `NE_STATE0` / `NE_STATE1` | Modul-Pins 7 / 12 | WP1 | WP3 (Header) |
 
-Referenz-Präfixe: WP1 `U1` (Modul), `R1xx`, `C1xx` · WP2 `J1` (USB-C), `U2` (ESD, nur JLC-Variante) bzw. `D201`/`D202`/`D203` (diskreter ESD, nur Hand-Variante), `U3` (LDO), `F1`, `R2xx`, `C2xx` · WP3 `U4` (CH340C), `JP1`/`JP2`, `J2` (Header), `R3xx`, `C3xx` · WP4 `H1–H4`.
+Referenz-Präfixe: WP1 `U1` (Modul), `R1xx`, `C1xx` · WP2 `J1` (USB-C), `U2` (ESD, nur JLC-Variante) bzw. `D201`/`D202`/`D203` (diskreter ESD, nur Hand-Variante), `U3` (LDO), `F1`, `R2xx`, `C2xx` · WP3 `U4` (CH340C), `JP1`/`JP2` (3-Pad), `J2`/`J3` (Header), `Q301`/`Q302`, `R302`/`R303`, `R107`, `R3xx`, `C3xx` · WP4 `H1–H4`.
