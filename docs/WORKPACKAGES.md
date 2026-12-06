@@ -22,6 +22,8 @@
 | WP10 | Fixes aus R7 (Hand-Variante): D203-Polung/Diodentest und D+/D--Brückenhinweis im README, Siebdruck (Jumper-Legende, D202/F1/JP2, Referenztexte der 0805-Teile mit eigenen Labels statt Footprint-Text, `USB`), LCSC-CSV ohne U1 und mit Reserve-Spalten, `F_Fab.gbr` aus dem Hand-Zip, C45783-Ersatzhinweis | `hand.circuit.tsx`, `lib/placement.ts`, `lib/*Section.tsx`, `scripts/fix-drill-slots.mjs`, `scripts/fab.mjs`, `scripts/make-hand-bom.mjs`, `README.md`, `docs/BOM-HAND.md`, `fab/hand/` | R7 | erledigt |
 
 | WP11 | 3-Pad-Lötjumper JP1/JP2 (UART1/UART0), Auto-Reset Q301/Q302 (+R302/R303), R107 BOOT-Serienwiderstand, Header J3 PROG, README Flashen, offene Frage Pin 14/16 | `lib/UartSection.tsx`, `lib/ModuleSection.tsx`, `index.circuit.tsx`, `hand.circuit.tsx`, Skripte, Docs | WP10 | erledigt |
+| R8 | Review Flashen per USB (WP11) (unabhängig) | `reviews/R8-flash.md` | WP11 | erledigt (bedingt Go) |
+| WP12 | Fixes aus R8: C103 1 µF (F4), README esptool-Sequenz/Hinweise/Inbetriebnahme/Q-Rotation (F1, F2, F5, F6, F9), R101/R107 so nah wie möglich an Pin 3 (F3), Siebdruck (F7, F8), fab.mjs-Kopfkommentar | `lib/ModuleSection.tsx`, `index.circuit.tsx`, `hand.circuit.tsx`, `README.md`, `docs/*.md`, `scripts/make-hand-bom.mjs`, `scripts/fab.mjs` | R8 | erledigt |
 
 ## Schnittstellen-Vertrag (globale Netze)
 
@@ -42,7 +44,7 @@ Alle Sektionen sind React-Komponenten, die eine `<group>` zurückgeben und **nur
 | `CH_DTR` / `CH_RTS` | CH340C DTR# (Pin 13) / RTS# (Pin 14) | WP3 | WP3 (Q301/Q302, R302/R303) |
 | `CH_TXD_R` | CH340C TXD nach R301 (1 kΩ), CH340-Seite (Mitte, Pad 2) von JP1 | WP3 | WP3 (R301 pin2, JP1 pin2) |
 | `CH_RXD` | CH340-Seite (Mitte, Pad 2) von JP2, an CH340C RXD | WP3 | WP3 (JP2 pin2, U4 RXD) |
-| `NE_RST` | Modul-Pin 4 (zusätzlich C103 100 nF nach GND) | WP1 | WP1, WP3 (Header) |
+| `NE_RST` | Modul-Pin 4 (zusätzlich C103 1 µF nach GND) | WP1 | WP1, WP3 (Header) |
 | `NE_RELOAD` | Modul-Pin 6 | WP1 | WP3 (Header) |
 | `NE_EN` | Modul-Pin 5 | WP1 | WP3 (Header) |
 | `NE_STATE0` / `NE_STATE1` | Modul-Pins 7 / 12 | WP1 | WP3 (Header) |

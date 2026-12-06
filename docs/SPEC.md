@@ -28,9 +28,9 @@ Die Herstellerdateien sind **nicht** im Repo eingecheckt (Urheberrecht). Die unt
 | 1 | RXD0 | Programmier-UART Eingang (3,3 V) | `NE_RXD0` -> JP1 Pad 3, Header J3 |
 | 2 | TXD0 | Programmier-UART Ausgang (3,3 V) | `NE_TXD0` -> JP2 Pad 3, Header J3 |
 | 3 | BOOT | NC, Programmierschnittstelle, **ext. Pull-up empfohlen** | 10 k → 3V3 |
-| 4 | RST | Reset, LOW > 100 µs, **ext. Pull-up empfohlen** | 10 k → 3V3, auf Header |
-| 5 | EN | HIGH = Vollduplex, LOW = Halbduplex (RS485-DE-Ausgang); für TTL Pull-up | 10 k → 3V3, auf Header |
-| 6 | RELOAD | Werksreset: 5 – 10 s LOW | 10 k → 3V3, auf Header |
+| 4 | RST | Reset, LOW > 100 µs, **ext. Pull-up empfohlen** | 10 k → 3V3 + C103 1 µF nach GND (τ = 10 ms), auf Header |
+| 5 | EN | HIGH = Vollduplex, LOW = Halbduplex (RS485-DE-Ausgang); für TTL Pull-up | 10 k → 3V3 + C103 1 µF nach GND (τ = 10 ms), auf Header |
+| 6 | RELOAD | Werksreset: 5 – 10 s LOW | 10 k → 3V3 + C103 1 µF nach GND (τ = 10 ms), auf Header |
 | 7 | STATE0 | 10M-Anzeige: HIGH default, LOW nach PHY-Link, toggelt bei Daten | Header + Kathode LED0 (Pin 13) |
 | 8 | RXD | User-UART **Eingang** des Moduls, 3,3 V | ← CH340C TXD (über Lötjumper), Header |
 | 9 | TxD | User-UART **Ausgang** des Moduls, 3,3 V | → CH340C RXD (über Lötjumper), Header |
@@ -111,7 +111,7 @@ Auto-Reset: CH340C DTR# (13) ─R302 10k─ Q301.B, RTS# (14) ─ Q301.E, Q301.C
 - **3,3-V-Regler:** AMS1117-3.3 (C6186, Basic), Ein 10 µF + 100 nF, Aus 22 µF + 100 nF. Budget ≈ 200 mA Modul + 20 mA CH340C.
 - **Trennung UART:** JP1/JP2 sind echte 2-Pad-Lötjumper, ab Werk **OFFEN** (kein `bridgedPins`). Jede Seite hat ein eigenes Netz: CH340C TXD -> R301 (1 kΩ) -> `CH_TXD_R` -> JP1 -> `NE_RXD`; `NE_TXD` -> JP2 -> `CH_RXD` -> CH340C RXD. Zum USB-Betrieb beide mit Lötzinn brücken; offen lassen für externen MCU am Header. Siebdruck: "JP1 TX / JP2 RX, bridge = USB, open = ext. MCU".
 - **3-Pad-Jumper (WP11):** JP1/JP2 sind `solderjumper` mit 3 Pads (Mitte = CH340C-Seite, äußere Pads UART1 bzw. UART0), ab Werk offen. Netze `NE_RXD0`/`NE_TXD0` für UART0. Keepouts in den Lücken, über dem Pad-Streifen und unten über dem Jumper-Block.
-- **Auto-Reset (WP11):** Q301/Q302 MMBT3904 (C20526, SOT-23, Pin 1 B, 2 E, 3 C) mit R302/R303 10 kΩ an den Basen; Wahrheitstabelle siehe README. **R107** 1 kΩ in Reihe zwischen Modul-BOOT (Pin 3, R101 10 kΩ Pull-up bleibt am Pin) und `NE_BOOT_EXT`: Low-Pegel ≈ 0,39 V (Vce(sat) 0,1 V).
+- **Auto-Reset (WP11):** Q301/Q302 MMBT3904 (C20526, SOT-23, Pin 1 B, 2 E, 3 C) mit R302/R303 10 kΩ an den Basen; Wahrheitstabelle siehe README. **R107** 1 kΩ in Reihe zwischen Modul-BOOT (Pin 3; R101 10 kΩ Pull-up und R107 sitzen nebeneinander direkt unter dem Modul-Courtyard, Stub Pin 3 -> R101/R107: JLC 7,5/9,7 mm, Hand 8,4/10,4 mm; Pin 3 liegt ca. 6,4 mm im Courtyard, kürzer ist oben nicht möglich) und `NE_BOOT_EXT`: Low-Pegel ≈ 0,39 V (Vce(sat) 0,1 V).
 - **Header J3 PROG:** 1x4, 2,54 mm, THT, von Hand gelötet (GND, TXD0, RXD0, BOOT), per Name aus JLC-BOM/CPL ausgeschlossen.
 - **OFFENE FRAGE:** dk8.de nennt Pin 14 (LED0+) "3,3 V" und Pin 16 (LED1-) "Masse". Falls intern, schließt STATE1 an Pin 16 den Ausgang nach GND kurz. Vor der Bestellung an einem losen Modul Durchgang Pin 16-Pin 10 und Pin 14-Pin 11 messen. Keine Designänderung.
 - **Header J2:** 1×10, 2,54 mm, THT (vom Nutzer selbst gelötet); Pin 1 ("5V OUT") ist nur Ausgang, kein Einspeisen von 5 V bei angeschlossenem USB: `5V, 3V3, GND, RXD, TXD, RST, RELOAD, EN, STATE0, STATE1` (RXD/TXD aus Modulsicht beschriftet).

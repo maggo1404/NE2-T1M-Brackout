@@ -1,7 +1,7 @@
 // `npm run fab` (JLC-PCBA variant) / `npm run fab:hand` (hand-assembly variant, `node scripts/fab.mjs hand`): build ONCE, then export everything from that single circuit.json.
 //  0. tsci check placement (fails on courtyard collisions)
 //  1. tsci build           -> dist/index/circuit.json  (fails on any build error)
-//  2. verify-ic-orientation (pin 1 / counter-clockwise order of U2, U3, U4)
+//  2. verify-ic-orientation (pin 1 / counter-clockwise order of U2, U3, U4 and the transistors Q301/Q302, pin 3 = collector)
 //  3. check-clearance       (copper >= 0.15 mm everywhere, fails the run on violation)
 //  4. gerbers (tsci export) + fix-drill-slots (one-line G85, 18 plated slots, strip tscircuit bom/pnp)
 //  5. JLC BOM/CPL, pcb/schematic SVG + PNG

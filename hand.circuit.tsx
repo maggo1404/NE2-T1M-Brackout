@@ -20,7 +20,7 @@ const placement: Placement = {
   U1: { x: 0, y: U1_Y, rot: 0 },
   // row under the module (reference designators sit above each part, 3.0 mm row pitch leaves room for them)
   R105: { x: -7.0, y: -7.4, rot: 0 },
-  R101: { x: -2.6, y: -7.4, rot: 0 },
+  R101: { x: -2.125, y: -5.0, rot: 0 },
   R102: { x: 2.2, y: -7.4, rot: 0 },
   C103: { x: 6.8, y: -7.4, rot: 0 },
   C204: { x: 16.0, y: 2.2, rot: 0 },
@@ -56,7 +56,7 @@ const placement: Placement = {
   Q302: { x: -7.2, y: -26.8, rot: 90 },
   R302: { x: -15.8, y: -21.1, rot: 0 },
   R303: { x: -3.45, y: -26.4, rot: 0 },
-  R107: { x: -2.5, y: -10.3, rot: 180 }, // behind R101 (pin 3 BOOT), in the gap between the pull-up row and U4
+  R107: { x: 2.125, y: -5.0, rot: 0 }, // next to R101 (pin 3 BOOT), directly under the module
   J3: { x: -14.7, y: 17.6, rot: 0 },
   // header on the left edge, pin 1 (5V) at the top
   J2: { x: -15.2, y: 2, rot: 270 },
@@ -170,9 +170,9 @@ export default () => (
     <silkscreentext text="U0" pcbX={-13.6} pcbY={-15.8} fontSize="0.7mm" />
     <silkscreentext text="U1" pcbX={-16.8} pcbY={-19.2} fontSize="0.7mm" />
     <silkscreentext text="U0" pcbX={-13.6} pcbY={-19.2} fontSize="0.7mm" />
-    <silkscreentext text="1-2 = UART1 (Daten)" pcbX={-15.8} pcbY={-11.05} fontSize="0.65mm" />
-    <silkscreentext text="2-3 = UART0 (Flashen)" pcbX={-15.8} pcbY={-11.8} fontSize="0.65mm" />
-    <silkscreentext text="offen = ext. MCU" pcbX={-15.8} pcbY={-12.5} fontSize="0.65mm" />
+    <silkscreentext text="1-2 = UART1 (Daten)" pcbX={-15.8} pcbY={-10.55} fontSize="0.65mm" />
+    <silkscreentext text="2-3 = UART0 (Flashen)" pcbX={-15.8} pcbY={-11.3} fontSize="0.65mm" />
+    <silkscreentext text="offen = ext. MCU" pcbX={-15.8} pcbY={-12.0} fontSize="0.65mm" />
     {/* J3 PROG pin labels (UART0 from the module's point of view), above the pins */}
     <silkscreentext text="GND" pcbX={-18.51} pcbY={19.3} fontSize="0.7mm" />
     <silkscreentext text="TXD0" pcbX={-15.97} pcbY={19.3} fontSize="0.7mm" />

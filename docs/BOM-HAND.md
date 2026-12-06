@@ -5,7 +5,8 @@ Variante `hand.circuit.tsx` (alle R/C in 0805 mit Handlöt-Pads, ESD diskret sta
 | Ref | Bedarf | Reserve | Bestellmenge | Beschreibung | Package | LCSC | Hinweis |
 |---|---|---|---|---|---|---|---|
 | C101, C203 | 2 | 2 | **4** | 22 uF | 0805 | [C45783](https://www.lcsc.com/product-detail/C45783.html) | JLC Basic |
-| C102, C103, C202, C204, C301, C302 | 6 | 2 | **8** | 100 nF X7R 50 V | 0805 | [C49678](https://www.lcsc.com/product-detail/C49678.html) | JLC Basic |
+| C102, C202, C204, C301, C302 | 5 | 2 | **7** | 100 nF X7R 50 V | 0805 | [C49678](https://www.lcsc.com/product-detail/C49678.html) | JLC Basic |
+| C103 | 1 | 2 | **3** | 1 uF X7R 50 V (C103, RST) | 0805 | [C28323](https://www.lcsc.com/product-detail/C28323.html) | JLC Basic |
 | C201 | 1 | 2 | **3** | 10 uF | 0805 | [C15850](https://www.lcsc.com/product-detail/C15850.html) | JLC Basic |
 | D201, D202 | 2 | 2 | **4** | H5VSD3B ESD diode, bidirectional, 5 V, 1.5 pF (USB D+/D- to GND) | SOD-323 | [C20615806](https://www.lcsc.com/product-detail/C20615806.html) | JLC Preferred |
 | D203 | 1 | 2 | **3** | SMF5.0A TVS, UNIDIRECTIONAL (cathode VBUS, anode GND) | SOD-123FL | [C19077497](https://www.lcsc.com/product-detail/C19077497.html) | JLC Preferred |
@@ -22,7 +23,7 @@ Variante `hand.circuit.tsx` (alle R/C in 0805 mit Handlöt-Pads, ESD diskret sta
 | U4 | 1 | 0 | **1** | CH340C USB-UART | SOP-16 | [C84681](https://www.lcsc.com/product-detail/C84681.html) | JLC Extended |
 | U1 | 1 | 0 | 1 | Ebyte NE2-T1M UART-Ethernet module (THT, hand soldered) | THT module 18.5 x 32.5 mm | - | Ebyte, nicht LCSC (nur in dieser Datei, nicht in der CSV) |
 
-Summe: 33 Bauteile bestückt (32 bei LCSC + U1 von Ebyte). LCSC-Bestellung: 16 Positionen, 54 Stück inklusive Reserve (Reserve = Passive R/C/PTC, Dioden und Transistoren je +10 %, mindestens +2; ICs und Stecker ohne Reserve). JP1/JP2 sind 3-Pad-Lötjumper (kein Bauteil), H1-H4 Montagelöcher.
+Summe: 33 Bauteile bestückt (32 bei LCSC + U1 von Ebyte). LCSC-Bestellung: 17 Positionen, 56 Stück inklusive Reserve (Reserve = Passive R/C/PTC, Dioden und Transistoren je +10 %, mindestens +2; ICs und Stecker ohne Reserve). JP1/JP2 sind 3-Pad-Lötjumper (kein Bauteil), H1-H4 Montagelöcher.
 
 ## Hinweise
 

@@ -20,6 +20,7 @@ void fpString
 // LCSC -> [description, package, JLC library type]. Package is the real part package (the PCB land pattern is the hand-solder variant).
 const INFO = {
   C49678: ["100 nF X7R 50 V", "0805", "Basic"],
+  C28323: ["1 uF X7R 50 V (C103, RST)", "0805", "Basic"],
   C45783: ["22 uF", "0805", "Basic"],
   C15850: ["10 uF", "0805", "Basic"],
   C17414: ["10 kOhm 1 %", "0805", "Basic"],

@@ -17,7 +17,7 @@ const placement: Placement = {
   // pull-ups / LED resistors straight below their module pins (pins leave the module bottom row)
   R101: { x: -1.0, y: -7.4, rot: 90 }, // BOOT pin 3
   R102: { x: 1.0, y: -7.4, rot: 90 }, // RST pin 4
-  R105: { x: -3.2, y: -7.4, rot: 90 }, // LED0 anode pin 14
+  R105: { x: -7.9, y: -7.4, rot: 90 }, // LED0 anode pin 14
   R106: { x: 3.2, y: -7.4, rot: 90 }, // LED1 anode pin 15
   R103: { x: 9.6, y: -7.4, rot: 90 },
   R104: { x: 11.4, y: -7.4, rot: 90 },
@@ -49,7 +49,7 @@ const placement: Placement = {
   Q302: { x: 15.6, y: 2.4, rot: 0 },
   R302: { x: 11.6, y: -0.2, rot: 0 },
   R303: { x: 15.6, y: -0.2, rot: 0 },
-  R107: { x: -7.9, y: -7.4, rot: 90 }, // behind R101 at pin 3 (BOOT)
+  R107: { x: -3.2, y: -7.4, rot: 270 }, // next to R101 at pin 3 (BOOT)
   J3: { x: -14.7, y: 17.6, rot: 0 },
   // header on the left edge, pin 1 (5V) at the top
   J2: { x: -15.2, y: 2, rot: 270 },
@@ -142,9 +142,9 @@ export default () => (
     <silkscreentext text="U0" pcbX={-13.6} pcbY={-15.1} fontSize="0.7mm" />
     <silkscreentext text="U1" pcbX={-16.8} pcbY={-18.6} fontSize="0.7mm" />
     <silkscreentext text="U0" pcbX={-13.6} pcbY={-18.6} fontSize="0.7mm" />
-    <silkscreentext text="JP1/JP2: 1-2 = UART1 (Daten)" pcbX={-7.0} pcbY={-24.0} fontSize="0.75mm" />
-    <silkscreentext text="2-3 = UART0 (Flashen)" pcbX={-7.0} pcbY={-24.9} fontSize="0.75mm" />
-    <silkscreentext text="offen = ext. MCU" pcbX={-7.0} pcbY={-25.8} fontSize="0.75mm" />
+    <silkscreentext text="JP: 1-2 = UART1 (Daten)" pcbX={-7.6} pcbY={-24.0} fontSize="0.75mm" />
+    <silkscreentext text="2-3 = UART0 (Flash)" pcbX={-7.6} pcbY={-24.9} fontSize="0.75mm" />
+    <silkscreentext text="offen = ext. MCU" pcbX={-7.6} pcbY={-25.8} fontSize="0.75mm" />
     {/* J3 PROG pin labels (UART0 from the module's point of view), above the pins */}
     <silkscreentext text="GND" pcbX={-18.51} pcbY={19.3} fontSize="0.7mm" />
     <silkscreentext text="TXD0" pcbX={-15.97} pcbY={19.3} fontSize="0.7mm" />
@@ -152,6 +152,17 @@ export default () => (
     <silkscreentext text="BOOT" pcbX={-10.89} pcbY={19.3} fontSize="0.7mm" />
     <silkscreentext text="J3 PROG" pcbX={-14.7} pcbY={15.8} fontSize="0.8mm" />
     {/* Q301/Q302 (EasyEDA footprints carry no reference text) */}
+    {/* Reference texts of the dense row under the module (footprint texts hidden in ModuleSection): vertical, below the row, centred on each part (R103 shifted left of a via, R104 right of the part: U3 pads are below it) */}
+    <silkscreentext text="R105" pcbX={-7.9} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="C103" pcbX={-5.4} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="R107" pcbX={-3.2} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="R101" pcbX={-1.0} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="R102" pcbX={1.0} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="R106" pcbX={3.2} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="C102" pcbX={5.6} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="C101" pcbX={7.4} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="R103" pcbX={8.75} pcbY={-9.8} pcbRotation={90} fontSize="0.7mm" />
+    <silkscreentext text="R104" pcbX={12.9} pcbY={-7.4} pcbRotation={90} fontSize="0.7mm" />
     <silkscreentext text="Q301" pcbX={11.6} pcbY={4.3} fontSize="0.7mm" />
     <silkscreentext text="Q302" pcbX={15.6} pcbY={4.3} fontSize="0.7mm" />
   </board>

@@ -16,7 +16,7 @@ Breakout-Platine (JLC-Variante 40 x 55 mm, Handlöt-Variante 40 x 60 mm, 2 Lagen
 - CH340C verbindet das Modul-UART (3,3 V) mit dem PC (virtueller COM-Port, 115200 8N1 Default)
 - ESD-Schutz SRV05-4 (LCSC C7420376, SOT-23-6) an D+/D- (Kanäle 1 und 3, GND Pin 2, VBUS an Pin 5)
 - Beide RJ45-LEDs sind aktiv-low über 200 Ω an 3V3 beschaltet (an STATE0/STATE1)
-- Pull-ups 10 kΩ an BOOT, RST, EN, RELOAD; zusätzlich 100 nF (C103) von RST nach GND (Entprellung/Störfestigkeit)
+- Pull-ups 10 kΩ an BOOT, RST, EN, RELOAD; zusätzlich 1 µF (C103) von RST nach GND (Entprellung/Störfestigkeit; τ = 10 kΩ x 1 µF = 10 ms wie bei ESP32-Devkits, damit der Auto-Reset auch bei getrennt gesetztem DTR/RTS sicher wirkt)
 - Auto-Reset: zwei NPN (Q301/Q302, MMBT3904) schalten aus DTR#/RTS# des CH340C die Module-Pins RST bzw. BOOT (GPIO0) nach Masse (esptool-Standardschaltung, keine Taster)
 - Programmierheader J3 "PROG" (1x4, GND/TXD0/RXD0/BOOT) für einen externen USB-UART-Adapter
 - Das Modul (U1) und die Stiftleisten (J2, J3) werden von Hand gelötet (nicht in BOM/CPL)
@@ -66,11 +66,11 @@ JP1 und JP2 sind 3-Pad-Lötjumper und ab Werk **OFFEN**. Das mittlere Pad (2) li
 
 ### Flashen (nach der Dokumentation von https://dk8.de/de/projects/ne2-t1m/)
 
-**Mit externem Adapter an J3 (JP1/JP2 offen):** Adapter TX -> J3 RXD0, Adapter RX -> J3 TXD0, GND -> GND (3,3-V-Pegel!). BOOT während des Resets mit GND verbinden (J3 BOOT auf GND legen, Reset, dann loslassen). Der 1-kΩ-Widerstand R107 begrenzt dabei den Strom.
+**Mit externem Adapter an J3 (JP1/JP2 offen):** Adapter TX -> J3 RXD0, Adapter RX -> J3 TXD0, GND -> GND (3,3-V-Pegel!). BOOT während des Resets mit GND verbinden (J3 BOOT auf GND legen, Reset, dann loslassen). Der 1-kΩ-Widerstand R107 begrenzt dabei den Strom. **Der Reset liegt nicht an J3 (J3 hat keinen RST-Pin), sondern an J2 Pin 6 (RST): kurz nach GND legen.** **JP1/JP2 dürfen dabei nicht auf UART0 (Pads 2-3) gebrückt sein**, solange ein Adapter an J3 hängt: sonst treiben CH340C und Adapter gleichzeitig RXD0 (und TXD0 läuft doppelt).
 
 **Über USB (CH340C):** JP1 und JP2 auf 2-3 (UART0) brücken, dann zum Beispiel
-`esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash 0x0 firmware.bin`
-(Adressen und Dateien laut Firmware-Anleitung). Der Auto-Reset (Q301/Q302) setzt RST/BOOT automatisch, ein Taster ist nicht nötig. Zum Betrieb mit der Original-Ebyte-Firmware (Daten-UART) auf 1-2 (UART1) umlöten.
+`esptool --chip esp32 --port COMx -b 115200 write_flash 0x0 firmware.bin`
+(unter Linux z. B. `--port /dev/ttyUSB0`; ältere esptool-Versionen heißen `esptool.py`. Startadresse und Dateien laut Anleitung der jeweiligen Firmware, `0x0` ist nur ein Beispiel). Der Auto-Reset (Q301/Q302) setzt RST/BOOT automatisch, ein Taster ist nicht nötig. Zum Betrieb mit der Original-Ebyte-Firmware (Daten-UART) auf 1-2 (UART1) umlöten.
 
 **Auto-Reset-Schaltung (esptool-Standard):** Q301: Basis über R302 (10 kΩ) an DTR#, Emitter an RTS#, Kollektor an `NE_RST`. Q302: Basis über R303 (10 kΩ) an RTS#, Emitter an DTR#, Kollektor an `NE_BOOT_EXT` (-> R107 -> Modul-BOOT). Die CH340C-Pins sind invertiert (DTR#/RTS# = low bei gesetztem Bit).
 
@@ -81,11 +81,11 @@ JP1 und JP2 sind 3-Pad-Lötjumper und ab Werk **OFFEN**. Das mittlere Pad (2) li
 | 0 | 1 | high | low | **ein** (Basis über Emitter) | aus | RST = low (Reset) |
 | 1 | 0 | low | high | aus | **ein** | BOOT = low (Bootloader) |
 
-Typische esptool-Sequenz: DTR=1/RTS=0 (BOOT low), dann DTR=0/RTS=1 (Reset, BOOT folgt kurz), dann beide 0: das Modul startet im Bootloader. (Hinweis: Die Zuordnung im Auftragstext war vertauscht; die obige Tabelle ist aus der Schaltung abgeleitet.)
+Typische esptool-Sequenz (classic reset): esptool zieht zuerst EN nach low (DTR=0, RTS=1), setzt dann DTR=1/RTS=0 (EN wird losgelassen, während IO0 low gehalten wird: das Modul startet im Download-Modus) und zuletzt DTR=0 (IO0 loslassen). C103 (1 µF) hält EN beim Wechsel zwischen den beiden Schritten lange genug (10 ms) unten.
 
-**BOOT-Pegel:** R101 (10 kΩ, Pull-up an Modul-Pin 3) und R107 (1 kΩ in Reihe zu J3/Q302) bilden beim Ziehen nach Masse einen Teiler: V(BOOT) = Vce(sat) + (3,3 V - Vce(sat)) x 1 kΩ / 11 kΩ, mit Vce(sat) ≈ 0,1 V rund **0,39 V** (< 0,8 V, sicher "low"). BOOT/GPIO0 ist zugleich der 50-MHz-RMII-Takteingang, deshalb sitzen R101 am Pin und R107 nah am Pin 3.
+**BOOT-Pegel:** R101 (10 kΩ, Pull-up an Modul-Pin 3) und R107 (1 kΩ in Reihe zu J3/Q302) bilden beim Ziehen nach Masse einen Teiler: V(BOOT) = Vce(sat) + (3,3 V - Vce(sat)) x 1 kΩ / 11 kΩ, mit Vce(sat) ≈ 0,1 V rund **0,39 V** (< 0,8 V, sicher "low"). BOOT/GPIO0 ist zugleich der 50-MHz-RMII-Takteingang. Modul-Pin 3 liegt ca. 6,4 mm innerhalb des Modul-Courtyards; R101 und R107 sitzen deshalb direkt nebeneinander unmittelbar unter dem Courtyard. Gemessene Leiterbahnlänge Pin 3 -> R101 / -> R107: JLC-Variante 7,5 / 9,7 mm, Hand-Variante 8,4 / 10,4 mm (R101-R107 jeweils 2 mm). Das ist bei 50 MHz (λ/150 und mehr) unkritisch (nur geringe Zusatzlast von ca. 2 pF); kürzer geht es mit Bauteilen auf der Oberseite nicht.
 
-**Hinweis:** Terminalprogramme, die DTR/RTS umschalten, können das Modul per Auto-Reset zurücksetzen (bei UART0-Betrieb). Bei UART1 sind DTR#/RTS# weiter mit Q301/Q302 verbunden, wirken aber nur auf RST (bzw. BOOT), nicht auf die Datenleitungen.
+**Hinweis (Auto-Reset immer aktiv):** Der Auto-Reset wirkt immer, solange der CH340C per USB verbunden ist, **unabhängig von der Stellung von JP1/JP2** (auch offen oder auf UART1). Ein Terminalprogramm, das DTR/RTS umschaltet, kann das Modul daher auch im Datenbetrieb (UART1) zurücksetzen oder in den Bootloader schicken. Terminalprogramme deshalb so einstellen, dass DTR und RTS inaktiv bleiben (oder beide gleich sind, dann sperren beide Transistoren). DTR#/RTS# wirken nur auf RST bzw. BOOT, nicht auf die Datenleitungen.
 
 ### OFFENE FRAGE (keine Designänderung)
 
@@ -128,7 +128,7 @@ Zusätzlich zur JLC-PCBA-Variante (`index.circuit.tsx`) gibt es eine Platine zum
 
 Unterschiede zur JLC-Variante:
 
-- **Alle Widerstände/Kondensatoren in 0805** mit Handlöt-Pads (Raster 2,25 mm, Pad 1,5 x 1,6 mm statt 1,825 mm / 1,025 x 1,4 mm; tscircuits Footprinter hat keine Handlöt-Option, die Maße kommen aus `lib/placement.ts`). Die Teile liegen ca. 1 mm auseinander. Die Bauteilnamen der 0805-Teile stehen 0,8 mm klein jeweils über dem Teil (R301/C302 darunter, F1 rechts neben den Pads, D202 über D202); wo Vias oder Nachbarkonturen im Weg sind, sind sie um wenige Zehntelmillimeter seitlich versetzt (R201, R106, C102, D201-D203). Es schneidet keine Teilekontur mehr einen Text; ein Via unter dem Text von J2 "RXD" ist bekannt und unkritisch.
+- **Alle Widerstände/Kondensatoren in 0805** mit Handlöt-Pads (Raster 2,25 mm, Pad 1,5 x 1,6 mm statt 1,825 mm / 1,025 x 1,4 mm; tscircuits Footprinter hat keine Handlöt-Option, die Maße kommen aus `lib/placement.ts`). Die Teile liegen ca. 1 mm auseinander. Die Bauteilnamen der 0805-Teile stehen 0,8 mm klein jeweils über dem Teil (R301/C302 darunter, F1 rechts neben den Pads, D202 über D202); wo Vias oder Nachbarkonturen im Weg sind, sind sie um wenige Zehntelmillimeter seitlich versetzt (R201, R106, C102, D201-D203). Einige Texte (z. B. R201, R202, R106, C102, J2 "RXD") liegen teilweise über abgedeckten Vias; das ist unkritisch. Die Umrisse von Q301/Q302 berühren sich (Platzgründe), die Zuordnung ist über die Beschriftung eindeutig.
 - **ESD diskret statt SRV05-4 (U2 entfällt):** D201/D202 = 2x H5VSD3B (C20615806, SOD-323, bidirektional) von USB_DP bzw. USB_DM nach GND, D203 = SMF5.0A (C19077497, SOD-123FL, **unidirektional**) mit **Kathode (Strich im Siebdruck) an VBUS**, Anode an GND. Alle drei sitzen direkt vor den USB-C-Pads.
 - Neue Platzierung (0805 braucht mehr Platz): Pull-ups/LED-Widerstände in einer Reihe unter dem Modul und in einem Streifen rechts neben dem Modul, LDO-Block rechts unten.
 - Titel auf der Unterseite: "NE2-T1M Breakout V0.1 HAND".
@@ -155,12 +155,18 @@ Bauen/Prüfen: `npm run build:hand`, `npm run check:hand` (Skill-Prüfkette), `n
 
 ## Vor der Fertigung prüfen
 
+- Q301/Q302 (SOT-23, MMBT3904): im JLC-PCBA-Preview Pin 1 (Basis) gegen die Pad-Seite prüfen (Pin 1/2 auf einer Seite, Pin 3 allein auf der Gegenseite, im Footprint: Pin 3 links, Pin 1/2 rechts). Bei falscher Lage `ROTATION_OFFSET` in `scripts/make-jlc-bom-cpl.mjs` ergänzen, z. B. `{ C20526: 180 }`; ein falsch gedrehter Transistor macht den Auto-Reset funktionslos
 - OFFENE FRAGE: Modulpins 14/16 (LED0+/LED1-) laut dk8.de "3,3 V"/"Masse": Durchgang Pin 16 - Pin 10 und Pin 14 - Pin 11 am losen Modul messen (siehe Abschnitt Lötjumper)
 
 - Modul-Footprint 1:1 ausdrucken und gegen das reale Modul halten (siehe SPEC 4.6)
 - USB-C-Buchse: Lage der Steckerfront relativ zur Platinenkante
 - CPL-Rotationen im JLC-Preview (siehe `docs/BOM.md`); J1-Position (CPL nutzt den Footprint-Ursprung, tscircuits eigene Datei die Padmitte, 0,425 mm Unterschied)
 - Masseflächen mit Thermal Reliefs (4 Stege à 0,3 mm) an allen GND-Durchsteckpads und SMD-GND-Pads; Leiterbahnbreiten der Leistungsnetze sind vom Autorouter bestimmt (0,2-0,3 mm, nur ca. 0,5 A nötig)
+
+## Inbetriebnahme (erste Messungen)
+
+- **Einmal messen:** Platine nur über J2 versorgen (3,3 V an Pin 2, USB abgesteckt): **RST (J2 Pin 6) und BOOT (Modul-Pin 3 bzw. J3 BOOT) müssen high sein.** Damit ist belegt, dass der CH340C ohne USB-Host DTR#/RTS# auf gleichem Pegel hält und Q301/Q302 gesperrt bleiben.
+- Auto-Reset unter Windows testen (esptool classic reset); bei sporadisch fehlschlagendem Download Vorgang wiederholen oder mit J3 BOOT auf GND + J2 RST auf GND manuell starten.
 
 ## Logo und Beschriftung
 
